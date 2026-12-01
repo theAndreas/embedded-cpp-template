@@ -3,6 +3,13 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
+## Unreleased
+
+- **An Arduino library of headers alone reads `build/tidy/headers.cpp`:** its entry took the
+  command of an example, which names the `.ino` relative to its folder, and the name was not
+  replaced; clang-tidy read the example a second time instead of the headers. A header that no
+  example includes was not read with the target's flags; it now is, and may show findings.
+
 ## v0.18.4
 
 A test of a value no enumerator names, as CodingStyle T-15 asks for, passes `make tidy`. A patch

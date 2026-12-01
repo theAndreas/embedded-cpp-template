@@ -112,7 +112,9 @@ write_headers_source() {
 
 # Adds to the database in <dir> an entry for HEADERS_SOURCE, with the flags of a source of src/,
 # else of an example, as a library of headers alone has no source: the flags the library is
-# compiled with on that target. An entry of an earlier run is replaced.
+# compiled with on that target. The source is named in its command as the build system named it,
+# arduino-cli relative to the folder of the entry, and replaced in either form. An entry of an
+# earlier run is replaced.
 # Arguments:
 #   dir
 add_headers_entry() {
@@ -131,6 +133,7 @@ add_headers_entry() {
     | . + [$entry
       | if has("arguments")
         then .arguments |= map(if . == $entry.file or . == ($entry | path)
+                                  or $entry.directory + "/" + . == ($entry | path)
                                then $headers else . end)
         else .command |= (split($entry.file) | join($headers)) end
       | .file = $headers]' \
