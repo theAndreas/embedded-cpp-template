@@ -3,6 +3,16 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
+## Unreleased
+
+- **`make tidy` reads the code as the GCC that compiles it:** clang says it is GCC 4.2.1 unless
+  told, and a header that asks `__GNUC__` took the branch of that old GCC. The ETL keeps
+  Arduino's macros `min()` and `max()` out of its own functions of those names only from GCC 4.6
+  on, so that every file of an Arduino library that includes the ETL still stopped with an error,
+  in `etl/limits.h`, once v0.18.2 let clang read avr-gcc's headers. `tools/lib/clang_database.py`
+  now asks the compiler for its version and passes it as `-fgnuc-version`, and
+  `tests/clang_database.py` checks what it writes. A project has nothing to do.
+
 ## v0.18.2
 
 `make tidy` reads an Arduino library with avr-gcc's own headers, so that a library that includes
