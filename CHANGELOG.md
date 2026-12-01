@@ -3,7 +3,10 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
-## Unreleased
+## v0.18.3
+
+`make tidy` reads the code as the GCC that compiles it, so that an Arduino library that includes
+the ETL passes it. A patch version: a project has nothing to do on the update.
 
 - **`make tidy` reads the code as the GCC that compiles it:** clang says it is GCC 4.2.1 unless
   told, and a header that asks `__GNUC__` took the branch of that old GCC. The ETL keeps
