@@ -3,7 +3,11 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
-## Unreleased
+## v0.19.0
+
+`make tidy` checks the includes of each header of `src/`, and an Arduino library of headers alone
+has them read with each target's flags. A minor version: a project may meet findings in its
+headers on the update, and fixes them before it commits the update; any other has nothing to do.
 
 - **`make tidy` checks the includes of each header:** `misc-include-cleaner` reports in the main
   file of a translation unit alone, and no header of `src/` was one, so a header that included
