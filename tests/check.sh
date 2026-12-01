@@ -169,6 +169,37 @@ constexpr uint8_t kByteWidth{CHAR_BIT};
 }  // namespace demo
 
 #endif  // DEMO_SRC_DEMO_BYTE_WIDTH_H_'
+# A test of a value no enumerator names, which CodingStyle T-15 asks of a switch over an enum
+# class that has to handle one: valid, as the enum has its underlying type, though the analyzer's
+# EnumCastOutOfRange reports every such cast.
+readonly ENUM_CAST_TEST='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// A value no enumerator names, as CodingStyle T-15 has a test cast one.
+
+#include <gtest/gtest.h>
+#include <stdint.h>
+
+namespace {
+
+enum class Mode : uint8_t { kOff, kOn };
+
+bool IsNamed(Mode mode) {
+  switch (mode) {
+    case Mode::kOff:
+    case Mode::kOn:
+      return true;
+  }
+  return false;
+}
+
+TEST(EnumCastTest, TakesAValueAnEnumeratorNames) { EXPECT_TRUE(IsNamed(Mode::kOn)); }
+
+TEST(EnumCastTest, RefusesAValueNoEnumeratorNames) {
+  EXPECT_FALSE(IsNamed(static_cast<Mode>(2)));
+}
+
+}  // namespace'
 # The same for a firmware.
 # shellcheck disable=SC2016
 readonly TWO_FIRMWARE_TARGETS='
@@ -271,6 +302,7 @@ main() {
   if [[ -d src/demo ]]; then
     echo "${LIMITS_HEADER}" > src/demo/byte_width.h
   fi
+  echo "${ENUM_CAST_TEST}" > test/enum_cast_test.cpp
   if ((targets)); then
     if [[ "${platformio}" == true && "${kind}" == firmware ]]; then
       echo "${MIXED_TARGETS}" >> tools/project.sh
