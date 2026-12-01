@@ -143,6 +143,32 @@ TEST(PgmspaceTest, CountsTheCharactersOfAText) {
 }
 
 }  // namespace'
+# A header of the C library's that clang finds only among the compiler's own: clang's <limits.h>
+# goes on with #include_next, and where the database does not name the folders of the target's
+# compiler, it finds the host's, which does not compile for the target. A library meets it
+# through any library that includes it, as the ETL does.
+readonly LIMITS_HEADER='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/*!
+ * \file
+ * \brief The width of a byte, from the C library'"'"'s <limits.h>.
+ */
+
+#ifndef DEMO_SRC_DEMO_BYTE_WIDTH_H_
+#define DEMO_SRC_DEMO_BYTE_WIDTH_H_
+
+#include <limits.h>
+#include <stdint.h>
+
+namespace demo {
+
+/*! \brief The bits of a byte. */
+constexpr uint8_t kByteWidth{CHAR_BIT};
+
+}  // namespace demo
+
+#endif  // DEMO_SRC_DEMO_BYTE_WIDTH_H_'
 # The same for a firmware.
 # shellcheck disable=SC2016
 readonly TWO_FIRMWARE_TARGETS='
@@ -241,6 +267,9 @@ main() {
   cd "${PROJECT_DIR}"
   if [[ -f test/mock/avr/pgmspace.h ]]; then
     echo "${PGMSPACE_TEST}" > test/pgmspace_test.cpp
+  fi
+  if [[ -d src/demo ]]; then
+    echo "${LIMITS_HEADER}" > src/demo/byte_width.h
   fi
   if ((targets)); then
     if [[ "${platformio}" == true && "${kind}" == firmware ]]; then
