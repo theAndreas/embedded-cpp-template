@@ -3,7 +3,11 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
-## Unreleased
+## v0.18.2
+
+`make tidy` reads an Arduino library with avr-gcc's own headers, so that a library that includes
+the C library's `<limits.h>`, as through the ETL, passes it. A patch version: a project has
+nothing to do on the update.
 
 - **`make tidy` reads a library of arduino-cli with avr-gcc's own headers:** the database that
   clang-tidy read for an Arduino library named avr-gcc's flags as arduino-cli gave them, and
