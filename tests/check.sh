@@ -202,6 +202,26 @@ TEST(EnumCastTest, RefusesAValueNoEnumeratorNames) {
 }
 
 }  // namespace'
+# A header that includes what it does not use, on which make tidy has to fail: misc-include-cleaner
+# reports in the main file of a translation unit alone, and a header of src/ is one only where
+# tools/tidy.sh reads it as a file of its own. Written after the checks have passed, and removed
+# after the run that has to fail.
+readonly UNUSED_INCLUDE_HEADER='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/*!
+ * \file
+ * \brief Includes <stdint.h> and uses nothing of it.
+ */
+
+#ifndef DEMO_SRC_UNUSED_INCLUDE_H_
+#define DEMO_SRC_UNUSED_INCLUDE_H_
+
+#include <stdint.h>
+
+#endif  // DEMO_SRC_UNUSED_INCLUDE_H_'
+# The finding make tidy has to print for it.
+readonly UNUSED_INCLUDE_FINDING='unused_include\.h:[0-9]+:[0-9]+: .*\[misc-include-cleaner'
 # The same for a firmware.
 # shellcheck disable=SC2016
 readonly TWO_FIRMWARE_TARGETS='
@@ -334,6 +354,20 @@ main() {
       failed+=("${check}")
     fi
   done
+  if [[ " ${checks[*]} " =~ \ tidy\  ]]; then
+    echo "=== tidy, a header that includes what it does not use"
+    echo "${UNUSED_INCLUDE_HEADER}" > src/unused_include.h
+    local output
+    if output="$(run_check tidy 2>&1)"; then
+      err "make tidy passed a header that includes what it does not use."
+      failed+=("tidy-unused-include")
+    elif ! grep -Eq "${UNUSED_INCLUDE_FINDING}" <<< "${output}"; then
+      err "${output}"
+      err "make tidy failed, but not on the unused include of src/unused_include.h."
+      failed+=("tidy-unused-include")
+    fi
+    rm src/unused_include.h
+  fi
   if ((${#failed[@]} > 0)); then
     err "Failed: ${failed[*]}"
     exit 1

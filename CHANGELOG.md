@@ -5,6 +5,13 @@ brings it.
 
 ## Unreleased
 
+- **`make tidy` checks the includes of each header:** `misc-include-cleaner` reports in the main
+  file of a translation unit alone, and no header of `src/` was one, so a header that included
+  what it did not use, or used what it reached only through another header, passed; clangd
+  showed it in the editor, CI did not. `tools/tidy.sh` now reads each header of `src/` once more
+  as a file of its own, with that check alone, for each target. A project may meet findings in
+  its headers on the update: an include to add or to drop, or one that a macro needs where a
+  sketch calls it, which keeps its place with `// IWYU pragma: keep` and the reason.
 - **An Arduino library of headers alone reads `build/tidy/headers.cpp`:** its entry took the
   command of an example, which names the `.ino` relative to its folder, and the name was not
   replaced; clang-tidy read the example a second time instead of the headers. A header that no
