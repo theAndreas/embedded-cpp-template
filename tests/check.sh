@@ -193,7 +193,9 @@ bool IsNamed(Mode mode) {
   return false;
 }
 
-TEST(EnumCastTest, TakesAValueAnEnumeratorNames) { EXPECT_TRUE(IsNamed(Mode::kOn)); }
+TEST(EnumCastTest, TakesAValueAnEnumeratorNames) {
+  EXPECT_TRUE(IsNamed(Mode::kOn));
+}
 
 TEST(EnumCastTest, RefusesAValueNoEnumeratorNames) {
   EXPECT_FALSE(IsNamed(static_cast<Mode>(2)));
