@@ -3,6 +3,16 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
+## Unreleased
+
+- **A test of a value no enumerator names passes `make tidy`:** CodingStyle T-15 has a test cast
+  a value no enumerator names, to reach what a switch over an enum class does with it, and the
+  analyzer's `clang-analyzer-optin.core.EnumCastOutOfRange` reported every such cast, though it
+  is valid, as the enum has its underlying type. `test/.clang-tidy` turns it off, with its reason
+  beside the others, and `tests/check.sh` gives every project such a test. As `copier update`
+  leaves `test/` alone, a project whose tests cast so takes the two lines into its own
+  `test/.clang-tidy` by hand, and drops the `NOLINT`s it wrote instead.
+
 ## v0.18.3
 
 `make tidy` reads the code as the GCC that compiles it, so that an Arduino library that includes
