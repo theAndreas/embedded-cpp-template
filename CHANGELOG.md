@@ -5,6 +5,16 @@ brings it.
 
 ## Unreleased
 
+- **`make tidy` reads a library of arduino-cli with avr-gcc's own headers:** the database that
+  clang-tidy read for an Arduino library named avr-gcc's flags as arduino-cli gave them, and
+  clang guessed the folders of the C library for the host. Its `<limits.h>` went on with
+  `#include_next` to the host's, which does not compile for the AVR: every file that included
+  it, as every one that includes the ETL, stopped with an error, and the checks reported what
+  was left, as parameters "easily swapped" that are used together. The database is now
+  rewritten by `tools/lib/clang_database.py`, as those of CMake and PlatformIO were: the target
+  named, avr-gcc's folders in its order, the host's left out. `tests/check.sh` gives every
+  library a header that includes `<limits.h>`, so that `make tidy` reads one. A project has
+  nothing to do.
 - **The update note of v0.18.1 says that a project takes the mock over by hand:** it said a
   project had nothing to do, but `copier update` leaves `test/` alone, the mock with it.
 
