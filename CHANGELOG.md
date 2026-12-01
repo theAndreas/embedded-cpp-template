@@ -3,7 +3,11 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
-## Unreleased
+## v0.18.4
+
+A test of a value no enumerator names, as CodingStyle T-15 asks for, passes `make tidy`. A patch
+version: a project whose tests cast so takes the two lines of `test/.clang-tidy` over by hand, as
+`copier update` leaves `test/` alone; any other has nothing to do.
 
 - **A test of a value no enumerator names passes `make tidy`:** CodingStyle T-15 has a test cast
   a value no enumerator names, to reach what a switch over an enum class does with it, and the
