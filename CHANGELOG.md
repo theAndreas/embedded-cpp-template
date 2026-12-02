@@ -3,7 +3,10 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
-## Unreleased
+## v0.19.1
+
+clangd reads `src/` of a library as the C++11 it is, so that the editor no longer asks for what
+only C++17 allows. A patch version: a project has nothing to do on the update but restart clangd.
 
 - **clangd reads `src/` of a library as C++11:** it read a header with the command of a source
   that includes it, a test of C++17 among them, and asked in the editor for what C++17 allows,
