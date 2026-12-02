@@ -3,6 +3,14 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
+## Unreleased
+
+- **clangd reads `src/` of a library as C++11:** it read a header with the command of a source
+  that includes it, a test of C++17 among them, and asked in the editor for what C++17 allows,
+  as concatenated namespaces, which `make check` rejects in a library's gnu++11. `.clangd` adds
+  `-std=gnu++11` for `src/` of a library, as `tools/tidy.sh` reads it; a firmware, which is
+  gnu++17, keeps its command. A project has nothing to do but restart clangd.
+
 ## v0.19.0
 
 `make tidy` checks the includes of each header of `src/`, and an Arduino library of headers alone
