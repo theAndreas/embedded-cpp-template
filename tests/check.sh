@@ -222,6 +222,15 @@ readonly UNUSED_INCLUDE_HEADER='// Copyright 2026 Andreas Burnickl
 #endif  // DEMO_SRC_UNUSED_INCLUDE_H_'
 # The finding make tidy has to print for it.
 readonly UNUSED_INCLUDE_FINDING='unused_include\.h:[0-9]+:[0-9]+: .*\[misc-include-cleaner'
+# A .clang-tidy that turns misc-include-cleaner off for a folder of src/, src/off/, as Wordclock's
+# does for all of its code: the pass of the includes of each header follows the configuration of
+# the header's folder rather than naming the check against it. The same header in src/off/ is
+# then left alone, while the one in src/ still fails; src/off/ sorts first, so a pass that asked
+# once, for the first header, would leave out both.
+readonly NO_INCLUDE_CLEANER_CONFIG='InheritParentConfig: true
+Checks: -misc-include-cleaner'
+# The finding make tidy must not print for the header in src/off/.
+readonly OFF_UNUSED_INCLUDE_FINDING='off/unused_include\.h:[0-9]+:[0-9]+: .*\[misc-include-cleaner'
 # The same for a firmware.
 # shellcheck disable=SC2016
 readonly TWO_FIRMWARE_TARGETS='
@@ -366,7 +375,27 @@ main() {
       err "make tidy failed, but not on the unused include of src/unused_include.h."
       failed+=("tidy-unused-include")
     fi
+    echo "=== tidy, the same header in a folder whose .clang-tidy turns misc-include-cleaner off"
+    mkdir src/off
+    echo "${NO_INCLUDE_CLEANER_CONFIG}" > src/off/.clang-tidy
+    sed 's/DEMO_SRC_UNUSED_INCLUDE_H_/DEMO_SRC_OFF_UNUSED_INCLUDE_H_/' src/unused_include.h \
+      > src/off/unused_include.h
+    if output="$(run_check tidy 2>&1)"; then
+      err "make tidy passed src/unused_include.h beside src/off/, whose .clang-tidy is the other's."
+      failed+=("tidy-include-cleaner-folder")
+    elif grep -Eq "${OFF_UNUSED_INCLUDE_FINDING}" <<< "${output}" ||
+      ! grep -Eq "${UNUSED_INCLUDE_FINDING}" <<< "${output}"; then
+      err "${output}"
+      err "make tidy read src/off/unused_include.h or left out src/unused_include.h."
+      failed+=("tidy-include-cleaner-folder")
+    fi
     rm src/unused_include.h
+    if ! output="$(run_check tidy 2>&1)"; then
+      err "${output}"
+      err "make tidy failed where src/off/.clang-tidy turns misc-include-cleaner off."
+      failed+=("tidy-include-cleaner-off")
+    fi
+    rm -r src/off
   fi
   if ((${#failed[@]} > 0)); then
     err "Failed: ${failed[*]}"
