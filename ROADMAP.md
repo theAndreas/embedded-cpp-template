@@ -99,6 +99,15 @@ gh, uv, clangd. Every project builds the same image again, and every machine doe
 | E-4 | Decide what of Utl moves onto the ETL: it has `variant`, `optional`, `expected`, `span`, `string_view`, `vector`, `delegate`, `inplace_function`, `queue_spsc_isr` | idea |
 | I-10 | Fuzzing of what reads bytes or text, as a parser or a protocol: libFuzzer with the sanitizers on the host, a `make fuzz` with a limit of time, the corpus of inputs in the repository; Wordclock's fuzzing (R-4) is the model | done, E-1 step 3c: `make fuzz`, `add_fuzzers()`, Testing.md TS-28 to TS-31 |
 
+### M6 - Working with a coding agent
+
+What a project asks of a coding agent beyond the rules of the code, which `AGENTS.md` holds, and
+what the template brings for an agent to do it.
+
+| Id | Item | Status |
+|---|---|---|
+| A-1 | A review before every pull request of new behaviour, by a reviewer who has not seen how the change came about: `AGENTS.md` asks for it under "Done", and `.claude/agents/code-reviewer.md` is Claude's reviewer, which holds the change against `AGENTS.md` and `docs/` and runs `make check`. Utl's pull requests of `variant`, #86 to #88, went in with `make check` alone | done |
+
 ## Ideas, not yet decided
 
 | Id | Idea |

@@ -3,6 +3,20 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
+## Unreleased
+
+- **A review before every pull request of new behaviour:** `AGENTS.md` asks, under "Done", that
+  a reviewer who has not seen how a change came about reads it before its pull request, a
+  subagent or a new session, given the task and the change rather than the reasoning; each real
+  finding is fixed, and the answer says what was found, fixed and left. A change without
+  new behaviour needs none. For Claude the template brings that reviewer,
+  `.claude/agents/code-reviewer.md`: it holds the change against `AGENTS.md` and the rules of
+  `docs/`, naming a rule by its id where it has one, runs `make check`, changes nothing, and
+  answers with each finding's weight and a verdict. It is the template's, as `AGENTS.md` is, and
+  comes with the update; a user's own agent of the same name is not used in the project. A
+  project with nothing at that path has nothing to do on the update; one with an agent of its own
+  there gets a conflict, and keeps its own under another name or takes the template's.
+
 ## v0.19.2
 
 `make tidy` reads the includes of each header only where `.clang-tidy` turns `misc-include-cleaner`
