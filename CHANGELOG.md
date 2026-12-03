@@ -3,16 +3,20 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
-## Unreleased
+## v0.19.2
+
+`make tidy` reads the includes of each header only where `.clang-tidy` turns `misc-include-cleaner`
+on. A patch version: a project that turns the check off loses the findings v0.19.0 brought it
+against its configuration; any other has nothing to do on the update.
 
 - **`make tidy` reads the includes of each header only where `.clang-tidy` asks for it:** the pass
   that v0.19.0 added names `misc-include-cleaner` itself, and so brought the check back in a
   project that turns it off, for all of `src/` or a folder of it; Wordclock, which turns it off
   with its reason, met 233 findings on the update. `tools/tidy.sh` now reads each header so only
   where the configuration of its folder turns the check on, as `clang-tidy --list-checks` says,
-  and `tests/check.sh` runs `make tidy` once more on the header of an unused include with a
-  `src/.clang-tidy` that turns it off, which has to pass. A project that keeps the check on has
-  nothing to do.
+  and stops where clang-tidy cannot say. `tests/check.sh` puts the header of an unused include
+  into `src/off/` as well, whose `.clang-tidy` turns the check off: `make tidy` has to report
+  the one in `src/` and not the other. A project that keeps the check on has nothing to do.
 
 ## v0.19.1
 
