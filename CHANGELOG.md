@@ -3,7 +3,13 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
-## Unreleased
+## v0.20.0
+
+A review before every pull request of new behaviour, with the reviewer for Claude that the
+template brings, and a library a project depends on as a git submodule. A minor version: a
+project with an agent of its own at `.claude/agents/code-reviewer.md` gets a conflict and keeps
+its own under another name or takes the template's; one with a private submodule in another
+repository gives the checkouts a token that reads it; any other has nothing to do on the update.
 
 - **A review before every pull request of new behaviour:** `AGENTS.md` asks, under "Done", that
   a reviewer who has not seen how a change came about reads it before its pull request, a
