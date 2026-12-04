@@ -2,6 +2,6 @@ build/
 .venv/
 # A dev container variant of the site, see .devcontainer/README.md.
 /.devcontainer/vector/
-# The lock file VS Code writes beside a devcontainer.json; the shared feature is local and
-# has no version to pin.
+# The lock file VS Code writes beside a devcontainer.json: the shared feature is local, and the
+# official ones follow their major version, see .github/dependabot.yml.
 /.devcontainer/*/devcontainer-lock.json

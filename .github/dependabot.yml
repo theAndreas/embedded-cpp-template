@@ -12,8 +12,9 @@
 # back by it.
 #
 # What this cannot read stays a pin somebody bumps by hand: the dev container's ARGs in
-# template/.devcontainer/Dockerfile, arduino-cli, arduino-lint, gh and uv with their checksums,
-# and the Arduino core in a project's tools/project.sh.
+# template/.devcontainer/Dockerfile, arduino-cli, arduino-lint and uv with their checksums, and
+# the Arduino core in a project's tools/project.sh. The official features of each
+# devcontainer.json, Node, Claude Code and gh, follow their major version unpinned.
 version: 2
 updates:
   # The template's own workflow, and those of a project with the composite actions they call.
