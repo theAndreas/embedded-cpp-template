@@ -76,9 +76,9 @@ every build and check, the same CI runs:
 
 ```bash
 {%- if kind == 'library' and arduino %}
-make setup    # the pinned Arduino core, once
+make setup    # the submodules and the pinned Arduino core, once
 {%- else %}
-make setup    # checks the toolchain file of each target, once
+make setup    # the submodules, and checks the toolchain file of each target, once
 {%- endif %}
 make lint     # the checks of seconds; make fmt formats
 make tests    # the tests on the host

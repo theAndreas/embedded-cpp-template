@@ -16,6 +16,20 @@ brings it.
   comes with the update; a user's own agent of the same name is not used in the project. A
   project with nothing at that path has nothing to do on the update; one with an agent of its own
   there gets a conflict, and keeps its own under another name or takes the template's.
+- **A project may take a library it depends on as a git submodule:** in `extern/<Name>/`, as
+  Wordclock is to take Utl, for all six of its builds from one pinned version. Every checkout of
+  the workflows fetches the submodules, and `make setup`, which the dev container runs when it is
+  created, checks out those a clone without `--recursive` left empty, and leaves one already
+  checked out where its developer took it. The release packs the submodules beside the sources,
+  which `git archive` left out. `make lint` gives ruff the project's own Python alone, and `make
+  arduino-lint` copies no submodule, so that neither reads another project's files by this one's
+  rules; `AGENTS.md` says where a dependency goes and that its headers are included as a
+  system's, `SYSTEM` in CMake or `-isystem`, which keeps the warnings, clang-tidy and cppcheck out
+  of them as well. `tests/check.sh` gives the project a submodule of files that break its rules,
+  takes it out as a clone without `--recursive` has it, and checks that `make setup` brings it
+  back and keeps it on its branch on a second run. A project without submodules has nothing to
+  do on the update; one with a private submodule in another repository gives the checkouts a
+  token that reads it, as CI's own reads no other private repository.
 
 ## v0.19.2
 

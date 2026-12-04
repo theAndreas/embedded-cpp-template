@@ -43,7 +43,8 @@ change to it rebuilds that layer alone, and a workflow of the project's installs
 the action `apt-install` and `file: .devcontainer/apt-packages.txt`, as the jobs of `ci.yml` and
 `static-analysis.yml` that build with CMake do. `copier update` leaves it alone.
 
-The `postCreateCommand` runs `tools/setup.sh`, which installs the core and builds what
+The `postCreateCommand` runs `tools/setup.sh`, which checks out the submodules a clone left
+empty, installs the core and builds what
 `tools/project.sh` prepares, configures CMake and writes the compilation databases, so that a new container can build, check and complete code at once.
 
 **Flashing is not covered.** The container builds; getting a USB serial adapter into it is another
