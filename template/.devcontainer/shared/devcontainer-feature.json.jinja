@@ -3,12 +3,13 @@
     "version": "1.0.0",
     "name": "{{ project_name }} shared editor configuration",
     "description": "Extensions, the Arduino core, the CMake build of the tests and the volumes for the Arduino data directory, uv's cache and logins shared by every devcontainer.json variant.",
-    // Claude Code's CLI and gh from their official features, which follow their releases, rather
-    // than from the Dockerfile; Node for Claude Code's, which would otherwise fetch Node 18
-    // itself. Here rather than in each devcontainer.json, so that every variant, a site's own
+    // Claude Code's CLI and gh from their official features, unpinned, rather than from the
+    // Dockerfile: a build without cache takes their newest releases. Node for Claude Code's,
+    // which would otherwise fetch Node 18 itself; without pnpm and node-gyp's build tools,
+    // which nothing here needs. Here rather than in each devcontainer.json, so that every variant, a site's own
     // included, gets them with ./../shared.
     "dependsOn": {
-        "ghcr.io/devcontainers/features/node:1": {},
+        "ghcr.io/devcontainers/features/node:1": { "pnpmVersion": "none", "nodeGypDependencies": false },
         "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
         "ghcr.io/devcontainers/features/github-cli:1": {}
     },

@@ -14,8 +14,8 @@ after `copier update`; one whose site variant builds behind a TLS-intercepting p
   `ghcr.io/devcontainers/features/github-cli:1` and, so that Claude Code's feature does not fetch
   Node 18 itself, `ghcr.io/devcontainers/features/node:1`; every variant gets them through
   `./../shared`, a site's own included. `claude` is now in the terminal, not
-  only in the extension; gh follows its latest release instead of the 2.97.0 the `Dockerfile`
-  pinned, and that block of the `Dockerfile` is gone.
+  only in the extension; gh is the newest release when the container is built without cache,
+  instead of the 2.97.0 the `Dockerfile` pinned, and that block of the `Dockerfile` is gone.
 
 ## v0.20.0
 
