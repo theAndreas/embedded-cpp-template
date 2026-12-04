@@ -594,6 +594,13 @@ core in `prepare()` names it in `ARDUINO_CORE` instead.
 Three rules of CodingStyle.md that clang-tidy now checks, by checks of our own: bits through one
 class, no `friend`, and one form per operator; and a literal's suffix in lower case.
 
+- **Claude Code and gh from official Dev Container Features:** each `devcontainer.json` adds
+  `ghcr.io/anthropics/devcontainer-features/claude-code:1`, `ghcr.io/devcontainers/features/github-cli:1`
+  and, for Claude Code, `ghcr.io/devcontainers/features/node:1`. `claude` is now in the terminal,
+  not only in the extension; gh follows its latest release instead of the 2.97.0 the `Dockerfile`
+  pinned, and that block of the `Dockerfile` is gone. A project rebuilds its container after
+  `copier update`.
+
 - **A literal's suffix is `u` and `L`: `192u`, `1000uL`, `1LL`** (CodingStyle T-22).
   `readability-uppercase-literal-suffix` asked for `192U`, which a hexadecimal value reads on as
   a digit; `NewSuffixes` keeps the `L` upper case, as MISRA 5.13.5 asks, and turns the `u` to

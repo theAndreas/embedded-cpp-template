@@ -35,8 +35,13 @@ another container is lost with that container.
 | `jq` | the compilation database of `tools/tidy.sh` |
 | `cppcheck` | a second analyser beside clang-tidy: `tools/cppcheck.sh` |
 | `arduino-lint` | the rules of the Arduino Library Manager |
-| `gh` | branches and pull requests from the container |
+| `gh` (feature `github-cli`) | branches and pull requests from the container |
+| `claude` (feature `claude-code`, on Node from the feature `node`) | Claude Code in the terminal, beside its extension |
 | what `apt-packages.txt` lists | the project's own, as a simulator's libraries |
+
+`gh` and `claude` are not in the `Dockerfile`: the official Dev Container Features in each
+`devcontainer.json` install them, at their latest releases rather than at a pinned version, and
+Claude Code updates itself after that.
 
 `apt-packages.txt` is the project's: the Dockerfile installs what it lists, last, so that a
 change to it rebuilds that layer alone, and a workflow of the project's installs the same with

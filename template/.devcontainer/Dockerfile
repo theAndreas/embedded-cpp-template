@@ -28,9 +28,8 @@ RUN apt-get update && \
 # Arduino.h, not against avr-gcc, and flash is RAM there. Not gcc-avr from apt - the AVR
 # core brings its own toolchain, and that one is what the Arduino IDE compiles a user's
 # sketch with.
-# A pinned release tarball with its published checksum, for the same reason as gh below:
-# the trust stays anchored to something visible in this file, at the cost of bumping the
-# version by hand.
+# A pinned release tarball with its published checksum: the trust stays anchored to something
+# visible in this file, at the cost of bumping the version by hand.
 ARG ARDUINO_CLI_VERSION=1.5.1
 ARG ARDUINO_CLI_SHA256_AMD64=28a8e119c498a25607821c36cb2dc49e8463941b261a0d99091baa7bc692dd2b
 ARG ARDUINO_CLI_SHA256_ARM64=1e69e077479f300614d4551334e0a33f08ee40b04315d83b8e7e0e94f0d0ee62
@@ -63,27 +62,6 @@ RUN ARCH="$(dpkg --print-architecture)" && \
     echo "${SHA256}  /tmp/arduino-lint.tar.gz" | sha256sum -c - && \
     tar -xzf /tmp/arduino-lint.tar.gz -C /usr/local/bin arduino-lint && \
     rm /tmp/arduino-lint.tar.gz
-
-# gh turns branch and pull request housekeeping into something doable from the container
-# rather than by hand in a browser.
-# A pinned release .deb, not the universe package - that one is 2.46, whose `gh pr edit`
-# still asks for the retired Projects-classic `projectCards` field and therefore fails
-# outright. dpkg rather than apt because the package Depends on git alone, which the base
-# image carries - so this needs no package lists.
-ARG GH_VERSION=2.97.0
-ARG GH_SHA256_AMD64=7c7fa3bb890db0934baf65910d97b8c0fa437b2e590f7f7daf6bdf82c5c486d7
-ARG GH_SHA256_ARM64=0ba7a76739c865d82ebde24667d875d9b8caa55db47c7597c24accdd4defd2bb
-RUN ARCH="$(dpkg --print-architecture)" && \
-    case "${ARCH}" in \
-        amd64) SHA256="${GH_SHA256_AMD64}" ;; \
-        arm64) SHA256="${GH_SHA256_ARM64}" ;; \
-        *) echo "gh: no pinned checksum for ${ARCH}; add one or drop gh" >&2; exit 1 ;; \
-    esac && \
-    curl -fsSL -o /tmp/gh.deb \
-        "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${ARCH}.deb" && \
-    echo "${SHA256}  /tmp/gh.deb" | sha256sum -c - && \
-    dpkg -i /tmp/gh.deb && \
-    rm /tmp/gh.deb
 
 # uv makes the environment of the Python tools from pyproject.toml and uv.lock, in the
 # workspace's .venv-devcontainer (UV_PROJECT_ENVIRONMENT in shared/devcontainer-feature.json),
@@ -145,8 +123,8 @@ RUN install -d -o vscode -g vscode -m 0755 /home/vscode/.arduino15 && \
       /home/vscode/.cache/ccache
 
 # The same arrangement for the logins a rebuild would otherwise throw away: Codex and Claude
-# Code, whose extensions the shared feature installs, and gh, which every push and every pull request
-# goes through. Mode 0700 rather than 0755, because what these hold is a credential and not
+# Code, which the official features of devcontainer.json install, and gh, which every push and
+# every pull request goes through. Mode 0700 rather than 0755, because what these hold is a credential and not
 # a cache - and gh refuses to read a config directory others can enter. ~/.config is
 # named on its own, as ~/.cache above, so that it does not fall to root.
 RUN install -d -o vscode -g vscode -m 0700 /home/vscode/.codex && \
