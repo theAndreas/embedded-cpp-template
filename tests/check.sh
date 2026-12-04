@@ -52,6 +52,49 @@ run_check() {
   STRICT=1 FUZZ_SECONDS="${FUZZ_SECONDS:-10}" make "$1"
 }
 
+# A submodule of the project, as a firmware takes a library it depends on, Wordclock Utl: a
+# repository beside the project whose files break this project's rules - Python with an import
+# ruff reports, a library.properties of its own - so that the checks that run after it show that
+# no tool reads another project's code by these rules. It has a submodule of its own, as a
+# dependency may.
+readonly SUBMODULE_PATH="extern/dependency"
+readonly SUBMODULE_FILE="README.md"
+readonly NESTED_PATH="extern/inner"
+readonly SUBMODULE_PYTHON='import os'
+readonly SUBMODULE_PROPERTIES='name=Dependency'
+add_submodule() {
+  local inner="${PROJECT_DIR}-inner"
+  rm -rf "${inner}"
+  git init --quiet "${inner}"
+  echo "A dependency of the dependency." > "${inner}/${SUBMODULE_FILE}"
+  git -C "${inner}" add --all
+  git -C "${inner}" -c user.name=template -c user.email=template@localhost commit --quiet \
+    --message "A dependency of the dependency"
+  local origin="${PROJECT_DIR}-dependency"
+  rm -rf "${origin}"
+  git init --quiet "${origin}"
+  echo "A dependency of the project." > "${origin}/${SUBMODULE_FILE}"
+  echo "${SUBMODULE_PYTHON}" > "${origin}/tool.py"
+  echo "${SUBMODULE_PROPERTIES}" > "${origin}/library.properties"
+  git -C "${origin}" -c protocol.file.allow=always submodule add --quiet "${inner}" \
+    "${NESTED_PATH}"
+  git -C "${origin}" add --all
+  git -C "${origin}" -c user.name=template -c user.email=template@localhost commit --quiet \
+    --message "A dependency"
+  git -c protocol.file.allow=always submodule add --quiet "${origin}" "${SUBMODULE_PATH}"
+  git -c user.name=template -c user.email=template@localhost commit --quiet \
+    --message "Demo: a dependency as a submodule"
+}
+
+# Takes the submodule out as a clone without --recursive has it, its repository included, so that
+# make setup has to fetch it again; and lets git fetch it by a path on disk, which it refuses
+# unless told, for make setup as well, hence exported.
+remove_submodule() {
+  git submodule deinit --quiet --force "${SUBMODULE_PATH}"
+  rm -rf ".git/modules/${SUBMODULE_PATH}"
+  export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=protocol.file.allow GIT_CONFIG_VALUE_0=always
+}
+
 # What tools/project.sh of the project gets with --targets, after what the template wrote: the
 # text of a function, expanded by the project's shell, not this one. The Uno leaves out the
 # example of the Mega, MEGA_EXAMPLE, which does not compile for it; the table of flash and RAM
@@ -322,7 +365,7 @@ main() {
     --data "url=https://github.com/theAndreas/embedded-cpp-template" \
     "${TEMPLATE_DIR}" "${PROJECT_DIR}"
   if ((!keep)); then
-    trap 'rm -rf "${PROJECT_DIR}"' EXIT
+    trap 'rm -rf "${PROJECT_DIR}" "${PROJECT_DIR}-dependency" "${PROJECT_DIR}-inner"' EXIT
   fi
 
   # A project is a repository: the tools list its files with git.
@@ -354,8 +397,36 @@ main() {
 
   local failed=()
   local check
+  add_submodule
   if [[ " ${checks[*]} " =~ \ (tidy|headers|examples|self-check)\  ]]; then
+    remove_submodule
     make setup >/dev/null
+    if [[ ! -f "${SUBMODULE_PATH}/${SUBMODULE_FILE}" ]]; then
+      err "make setup left the submodule ${SUBMODULE_PATH} empty."
+      failed+=("setup-submodule")
+    fi
+    if [[ ! -f "${SUBMODULE_PATH}/${NESTED_PATH}/${SUBMODULE_FILE}" ]]; then
+      err "make setup left the submodule ${NESTED_PATH} of ${SUBMODULE_PATH} empty."
+      failed+=("setup-submodule-nested")
+    fi
+    # One checked out already stays where its developer took it: on a branch, a commit ahead of
+    # the one the project records; and its own submodule, taken out, is checked out again.
+    git -C "${SUBMODULE_PATH}" switch --quiet --create work
+    echo "A change of its developer's." >> "${SUBMODULE_PATH}/${SUBMODULE_FILE}"
+    git -C "${SUBMODULE_PATH}" -c user.name=template -c user.email=template@localhost commit \
+      --quiet --all --message "A change"
+    git -C "${SUBMODULE_PATH}" submodule deinit --quiet --force "${NESTED_PATH}"
+    make setup >/dev/null
+    local branch
+    branch="$(git -C "${SUBMODULE_PATH}" branch --show-current)"
+    if [[ "${branch}" != work ]]; then
+      err "make setup took the submodule ${SUBMODULE_PATH} off its branch."
+      failed+=("setup-submodule-branch")
+    fi
+    if [[ ! -f "${SUBMODULE_PATH}/${NESTED_PATH}/${SUBMODULE_FILE}" ]]; then
+      err "make setup left the submodule ${NESTED_PATH} of ${SUBMODULE_PATH} empty on a second run."
+      failed+=("setup-submodule-nested-again")
+    fi
   fi
   for check in "${checks[@]}"; do
     echo "=== ${check}"

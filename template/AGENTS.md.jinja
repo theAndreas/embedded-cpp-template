@@ -120,6 +120,7 @@ answer says that it had none, and why.
 {%- endif %}
 | The project's settings | `tools/project.sh` (targets, variants, hooks), `tools/project.mk` (own targets) |
 | The scripts behind `make` | `tools/`; `tools/README.md` says what each is, and when a script is shell or Python |
+| A library the project depends on | A git submodule, in `extern/<Name>/`; its headers included as a system's, `SYSTEM` in CMake or `-isystem`, so that the warnings, clang-tidy and cppcheck do not read another's code by this project's rules. A public repository, or one on the same host by a relative URL: CI checks out with its own token, which reads no other private repository. `make setup` checks out one that a clone left empty |
 
 `.clang-tidy`, `.clang-format`, `CPPLINT.cfg`, the `Makefile`, `tools/`, `.github/` and
 `.claude/agents/code-reviewer.md` come from the template and are updated by `copier update`.
