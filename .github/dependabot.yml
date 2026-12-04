@@ -1,7 +1,7 @@
 # Dependabot: a pull request whenever a pin of the template falls behind, which the workflow
 # Template then checks by making a project and running its checks. Everything is pinned so that
 # nothing changes under a project without anybody asking, and a pin left alone is drift of
-# another kind.
+# another kind; but for Node, Claude Code and gh in the dev container, which are unpinned.
 #
 # The pins live in template/, in what every project gets: the actions of its workflows and
 # composite actions, and pyproject.toml with uv.lock. A project takes the update with `copier
@@ -12,8 +12,9 @@
 # back by it.
 #
 # What this cannot read stays a pin somebody bumps by hand: the dev container's ARGs in
-# template/.devcontainer/Dockerfile, arduino-cli, arduino-lint, gh and uv with their checksums,
-# and the Arduino core in a project's tools/project.sh.
+# template/.devcontainer/Dockerfile, arduino-cli, arduino-lint and uv with their checksums, and
+# the Arduino core in a project's tools/project.sh. The official features the dev container's
+# shared feature depends on, Node, Claude Code and gh, follow their major version unpinned.
 version: 2
 updates:
   # The template's own workflow, and those of a project with the composite actions they call.

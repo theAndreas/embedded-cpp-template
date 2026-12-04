@@ -3,6 +3,20 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
+## Unreleased
+
+Claude Code and gh from the official Dev Container Features. A project rebuilds its container
+after `copier update`; one whose site variant builds behind a TLS-intercepting proxy sets
+`NODE_EXTRA_CA_CERTS` in its base image as well (see `.devcontainer/README.md`).
+
+- **Claude Code and gh from official Dev Container Features:** the shared feature depends on
+  `ghcr.io/anthropics/devcontainer-features/claude-code:1`,
+  `ghcr.io/devcontainers/features/github-cli:1` and, so that Claude Code's feature does not fetch
+  Node 18 itself, `ghcr.io/devcontainers/features/node:1`; every variant gets them through
+  `./../shared`, a site's own included. `claude` is now in the terminal, not
+  only in the extension; gh is the newest release when the container is built without cache,
+  instead of the 2.97.0 the `Dockerfile` pinned, and that block of the `Dockerfile` is gone.
+
 ## v0.20.0
 
 A review before every pull request of new behaviour, with the reviewer for Claude that the

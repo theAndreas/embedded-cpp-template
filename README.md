@@ -28,7 +28,7 @@ examples then built by PlatformIO a second time. Targets beyond the AVR are next
 | Documentation | Doxygen, failing on a gap, published on GitHub Pages | `Doxyfile`, `tools/docs.sh` |
 | CI | Every target of `make check`, in `ci.yml` and `static-analysis.yml`, each with a badge; a release from a tag | `.github/` |
 | Tools | The Python tools pinned in `uv.lock`, the same in the container and in CI | `pyproject.toml`, `uv.lock` |
-| Dev container | Every tool, pinned with its checksum; clangd with the databases of the host and the first target | `.devcontainer/` |
+| Dev container | Every tool pinned with its checksum, but Claude Code, gh and Node at their newest releases; clangd with the databases of the host and the first target | `.devcontainer/` |
 
 ## Making a project
 
