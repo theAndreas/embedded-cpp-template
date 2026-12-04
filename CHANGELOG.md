@@ -11,6 +11,11 @@ project with an agent of its own at `.claude/agents/code-reviewer.md` gets a con
 its own under another name or takes the template's; one with a private submodule in another
 repository gives the checkouts a token that reads it; any other has nothing to do on the update.
 
+- **CodingStyle FN-17, the return type in front:** the rule says what the template did without
+  a word, with `modernize-use-trailing-return-type` off since the start: a trailing return type
+  only where the type is spelled with a parameter, as `-> decltype(t.Get())`, which C++11 has no
+  other way to. Checked by review; no check of clang-tidy asks for the front. A project has
+  nothing to do on the update.
 - **A review before every pull request of new behaviour:** `AGENTS.md` asks, under "Done", that
   a reviewer who has not seen how a change came about reads it before its pull request, a
   subagent or a new session, given the task and the change rather than the reasoning; each real
