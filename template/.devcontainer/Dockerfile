@@ -123,8 +123,8 @@ RUN install -d -o vscode -g vscode -m 0755 /home/vscode/.arduino15 && \
       /home/vscode/.cache/ccache
 
 # The same arrangement for the logins a rebuild would otherwise throw away: Codex and Claude
-# Code, whose official features the shared feature depends on, and gh, which every push and
-# every pull request goes through. Mode 0700 rather than 0755, because what these hold is a
+# Code, whose extensions the shared feature installs, and gh, which every push and every pull
+# request goes through. Mode 0700 rather than 0755, because what these hold is a
 # credential and not a cache - and gh refuses to read a config directory others can enter.
 # ~/.config is named on its own, as ~/.cache above, so that it does not fall to root.
 RUN install -d -o vscode -g vscode -m 0700 /home/vscode/.codex && \
