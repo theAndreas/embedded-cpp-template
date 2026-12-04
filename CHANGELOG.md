@@ -5,17 +5,17 @@ brings it.
 
 ## Unreleased
 
-Claude Code and gh from the official Dev Container Features. A project rebuilds its container
-after `copier update`; one whose site variant builds behind a TLS-intercepting proxy sets
-`NODE_EXTRA_CA_CERTS` in its base image as well (see `.devcontainer/README.md`).
+Coding agents and gh out of the dev container. A project rebuilds its container after
+`copier update`. Whoever wants them adds their features to `dev.containers.defaultFeatures` in
+the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<namespace>-codex`,
+`<namespace>-claude` and `<namespace>-gh` are no longer used and can be removed with
+`docker volume rm`.
 
-- **Claude Code and gh from official Dev Container Features:** the shared feature depends on
-  `ghcr.io/anthropics/devcontainer-features/claude-code:1`,
-  `ghcr.io/devcontainers/features/github-cli:1` and, so that Claude Code's feature does not fetch
-  Node 18 itself, `ghcr.io/devcontainers/features/node:1`; every variant gets them through
-  `./../shared`, a site's own included. `claude` is now in the terminal, not
-  only in the extension; gh is the newest release when the container is built without cache,
-  instead of the 2.97.0 the `Dockerfile` pinned, and that block of the `Dockerfile` is gone.
+- **No Claude Code, Codex, gh or Node in the container:** the shared feature no longer depends on
+  the official features of Claude Code, gh and Node, installs no extension of Claude Code or
+  Codex, and mounts no volume for their logins; `CLAUDE_CONFIG_DIR`, `GH_HOST` and the
+  `postAttachCommand` with `gh auth setup-git` are gone with them, as are the directories the
+  `Dockerfile` made for those volumes.
 
 ## v0.20.0
 
