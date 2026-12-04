@@ -3,6 +3,18 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
+## Unreleased
+
+Claude Code and gh from the official Dev Container Features. A project rebuilds its container
+after `copier update`, and has nothing else to do.
+
+- **Claude Code and gh from official Dev Container Features:** each `devcontainer.json`, for
+  Linux, WSL2 and macOS, adds `ghcr.io/anthropics/devcontainer-features/claude-code:1`,
+  `ghcr.io/devcontainers/features/github-cli:1` and, so that Claude Code's feature does not fetch
+  Node 18 itself, `ghcr.io/devcontainers/features/node:1`. `claude` is now in the terminal, not
+  only in the extension; gh follows its latest release instead of the 2.97.0 the `Dockerfile`
+  pinned, and that block of the `Dockerfile` is gone.
+
 ## v0.20.0
 
 A review before every pull request of new behaviour, with the reviewer for Claude that the
@@ -593,13 +605,6 @@ core in `prepare()` names it in `ARDUINO_CORE` instead.
 
 Three rules of CodingStyle.md that clang-tidy now checks, by checks of our own: bits through one
 class, no `friend`, and one form per operator; and a literal's suffix in lower case.
-
-- **Claude Code and gh from official Dev Container Features:** each `devcontainer.json` adds
-  `ghcr.io/anthropics/devcontainer-features/claude-code:1`, `ghcr.io/devcontainers/features/github-cli:1`
-  and, for Claude Code, `ghcr.io/devcontainers/features/node:1`. `claude` is now in the terminal,
-  not only in the extension; gh follows its latest release instead of the 2.97.0 the `Dockerfile`
-  pinned, and that block of the `Dockerfile` is gone. A project rebuilds its container after
-  `copier update`.
 
 - **A literal's suffix is `u` and `L`: `192u`, `1000uL`, `1LL`** (CodingStyle T-22).
   `readability-uppercase-literal-suffix` asked for `192U`, which a hexadecimal value reads on as

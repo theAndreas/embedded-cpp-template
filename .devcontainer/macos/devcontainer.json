@@ -10,6 +10,12 @@
     // that Docker Desktop and OrbStack cannot bind into a container. This variant relies on
     // VS Code's own SSH-agent forwarding, as the WSL2 one does.
     "features": {
-        "./../shared": {}
+        "./../shared": {},
+        // Claude Code's CLI and gh from their official features, which follow their releases,
+        // rather than from the Dockerfile. Node first, so that Claude Code's feature takes
+        // the current LTS from it instead of fetching Node 18 itself.
+        "ghcr.io/devcontainers/features/node:1": {},
+        "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
+        "ghcr.io/devcontainers/features/github-cli:1": {}
     }
 }
