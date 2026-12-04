@@ -6,10 +6,13 @@
     // Claude Code's CLI and gh from their official features, unpinned, rather than from the
     // Dockerfile: a build without cache takes their newest releases. Node for Claude Code's,
     // which would otherwise fetch Node 18 itself; without pnpm and node-gyp's build tools,
-    // which nothing here needs. Here rather than in each devcontainer.json, so that every variant, a site's own
-    // included, gets them with ./../shared.
+    // which nothing here needs. Here rather than in each devcontainer.json, so that every
+    // variant, a site's own included, gets them with ./../shared.
     "dependsOn": {
-        "ghcr.io/devcontainers/features/node:1": { "pnpmVersion": "none", "nodeGypDependencies": false },
+        "ghcr.io/devcontainers/features/node:1": {
+            "pnpmVersion": "none",
+            "nodeGypDependencies": false
+        },
         "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
         "ghcr.io/devcontainers/features/github-cli:1": {}
     },
