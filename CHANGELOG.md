@@ -6,12 +6,14 @@ brings it.
 ## Unreleased
 
 Claude Code and gh from the official Dev Container Features. A project rebuilds its container
-after `copier update`, and has nothing else to do.
+after `copier update`; one whose site variant builds behind a TLS-intercepting proxy sets
+`NODE_EXTRA_CA_CERTS` in its base image as well (see `.devcontainer/README.md`).
 
-- **Claude Code and gh from official Dev Container Features:** each `devcontainer.json`, for
-  Linux, WSL2 and macOS, adds `ghcr.io/anthropics/devcontainer-features/claude-code:1`,
+- **Claude Code and gh from official Dev Container Features:** the shared feature depends on
+  `ghcr.io/anthropics/devcontainer-features/claude-code:1`,
   `ghcr.io/devcontainers/features/github-cli:1` and, so that Claude Code's feature does not fetch
-  Node 18 itself, `ghcr.io/devcontainers/features/node:1`. `claude` is now in the terminal, not
+  Node 18 itself, `ghcr.io/devcontainers/features/node:1`; every variant gets them through
+  `./../shared`, a site's own included. `claude` is now in the terminal, not
   only in the extension; gh follows its latest release instead of the 2.97.0 the `Dockerfile`
   pinned, and that block of the `Dockerfile` is gone.
 

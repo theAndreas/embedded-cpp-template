@@ -7,13 +7,7 @@
         "context": "../../template/.devcontainer"
     },
     "features": {
-        "./../shared": {},
-        // Claude Code's CLI and gh from their official features, which follow their releases,
-        // rather than from the Dockerfile. Node first, so that Claude Code's feature takes
-        // the current LTS from it instead of fetching Node 18 itself.
-        "ghcr.io/devcontainers/features/node:1": {},
-        "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
-        "ghcr.io/devcontainers/features/github-cli:1": {}
+        "./../shared": {}
     },
     // Podman's generated feature build can leave /tmp at 0755 even after chmod
     // in the Dockerfile. Set its permissions at runtime, before VS Code attaches.

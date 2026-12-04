@@ -39,9 +39,9 @@ another container is lost with that container.
 | `claude` (feature `claude-code`, on Node from the feature `node`) | Claude Code in the terminal, beside its extension |
 | what `apt-packages.txt` lists | the project's own, as a simulator's libraries |
 
-`gh` and `claude` are not in the `Dockerfile`: the official Dev Container Features in each
-`devcontainer.json` install them, at their latest releases rather than at a pinned version, and
-Claude Code updates itself after that.
+`gh` and `claude` are not in the `Dockerfile`: the official Dev Container Features install them,
+which the shared feature depends on (`dependsOn` in `shared/devcontainer-feature.json`), at their
+latest releases rather than at a pinned version; a rebuild brings the newest.
 
 `apt-packages.txt` is the project's: the Dockerfile installs what it lists, last, so that a
 change to it rebuilds that layer alone, and a workflow of the project's installs the same with
@@ -168,4 +168,7 @@ build argument. `/.devcontainer/vector/` is listed in `.gitignore` for that.
 
 Behind a TLS-intercepting proxy the public base image cannot build, as it does not trust the proxy's
 certificate and the first download fails with `curl` exit code 60. A base image that carries the
-proxy's CA, set through `BASE_IMAGE`, fixes that.
+proxy's CA, set through `BASE_IMAGE`, fixes that, if it also sets
+`ENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt`: Node does not read the system's CAs,
+and without it the features of Node and Claude Code fail on `npm install` with
+`SELF_SIGNED_CERT_IN_CHAIN`.

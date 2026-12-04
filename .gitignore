@@ -3,5 +3,5 @@ build/
 # A dev container variant of the site, see .devcontainer/README.md.
 /.devcontainer/vector/
 # The lock file VS Code writes beside a devcontainer.json: the shared feature is local, and the
-# official ones follow their major version, see .github/dependabot.yml.
+# official ones it depends on follow their major version, as template/.devcontainer/README.md.jinja says.
 /.devcontainer/*/devcontainer-lock.json
