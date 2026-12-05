@@ -20,6 +20,10 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
   Codex, and mounts no volume for their logins; `CLAUDE_CONFIG_DIR`, `GH_HOST` and the
   `postAttachCommand` with `gh auth setup-git` are gone with them, as are the directories the
   `Dockerfile` made for those volumes.
+- **A large value with an error, on the AVR:** CodingStyle FN-8 names two exceptions to returning a
+  result, an object that exists already and a large value with an error where the profile says so;
+  the AVR's profile says so in AVR-8, from about 4 bytes on. A project changes such a function when
+  it touches it, and measures the size before and after.
 
 ## v0.20.0
 
