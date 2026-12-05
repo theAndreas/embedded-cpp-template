@@ -68,7 +68,7 @@ it:
 | FN-5 | A cognitive complexity of at most 15. In a test, what GoogleTest's macros expand to does not count, its own branches do. | `readability-function-cognitive-complexity` |
 | FN-6 | No recursion: the depth of the stack cannot be known when compiling, and on a small target the stack is what is left of the RAM. | `misc-no-recursion` |
 | FN-7 | A parameter that is cheap to copy (up to two pointers in size) is passed by value, any other by `T const&`; one the function writes by pointer or by `T&` only where a return value cannot carry it (F.16, F.20). | `performance-unnecessary-value-param`, Review |
-| FN-8 | A result is returned, not written into a parameter (F.20). Several results are a struct. | Review |
+| FN-8 | A result is returned, not written into a parameter (F.20). Several results are a struct. Two exceptions: the object to write exists already, as a member or a buffer of the caller's, which a returned value would only be copied into; and a large value together with an error, on a target whose profile says so, as the AVR's (AVR-8). | Review |
 | FN-9 | A function that can be `constexpr` is. In C++11 it is one `return`. | Review |
 {%- if kind == 'firmware' %}
 | FN-10 | A result that must not be ignored, as an error, is marked `[[nodiscard]]`, which gnu++17 has on every target. A result dropped on purpose is cast to `void`, with the reason in a comment: `static_cast<void>(Send(frame));  // sent again on the next tick`. | `-Wunused-result`; the reason by review |

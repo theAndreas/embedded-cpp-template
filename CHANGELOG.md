@@ -33,6 +33,10 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
   not a class whose every function is `static`; a class template such as `Bit<T>` stays, as does a
   class used as a template argument. A project
   moves such a class when it touches it, its file then named after the family in lower case (F-3).
+- **A large value with an error, on the AVR:** CodingStyle FN-8 names two exceptions to returning a
+  result, an object that exists already and a large value with an error where the profile says so;
+  the AVR's profile says so in AVR-8, from about 4 bytes on. A project changes such a function when
+  it touches it, and measures the size before and after.
 
 ## v0.20.0
 
