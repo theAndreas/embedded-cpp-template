@@ -24,6 +24,10 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
   Codex, and mounts no volume for their logins; `CLAUDE_CONFIG_DIR`, `GH_HOST` and the
   `postAttachCommand` with `gh auth setup-git` are gone with them, as are the directories the
   `Dockerfile` made for those volumes.
+- **No class of statics:** CodingStyle C-18 asks a family of functions without state for a namespace,
+  not a class whose every function is `static`; a class template such as `Bit<T>` stays, as does a
+  class used as a template argument. A project
+  moves such a class when it touches it, its file then named after the family in lower case (F-3).
 
 ## v0.20.0
 
