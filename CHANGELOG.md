@@ -11,10 +11,19 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
 `<namespace>-claude` and `<namespace>-gh` are no longer used and can be removed with
 `docker volume rm`.
 
+- **A switch is `1` or `0`:** CodingStyle T-27 asks a switch of the configuration to be `1` or `0`,
+  tested as `#if X`, and no pair of names for its values, as `STD_ON` and `STD_OFF`, which a missing
+  definition turns on without a word. A project that still has such a pair moves off it when it
+  touches the switches; `-Wundef` reports a name `#if` does not know meanwhile.
 - **No code for later, in a library:** `AGENTS.md` says that the rule does not ask for a caller
   in the repository: a function of the public API is used where a sketch, a program or another
   library has a use for it. What the rule forbids is what no use case asks for. A firmware's
   `AGENTS.md` is unchanged, and a project has nothing to do on the update.
+- **Fast integer types for local values:** CodingStyle T-1 asks a loop counter, an index or an
+  intermediate that is neither stored nor sent for `uint_fast8_t` or `uint_fast16_t`, the exact type
+  on an 8-bit target and a register on a 32-bit one; what is stored or sent keeps its exact width.
+  A project changes its counters when it touches them; the AVR's build shows no missing cast, a
+  build with `-Wconversion` for a 32-bit target does.
 - **Check once, return nothing that cannot fail:** CodingStyle E-4 asks a function to check its input
   once and collect no error from steps that can no longer fail, one that cannot fail to return nothing,
   and a question with one obvious no to answer a `bool`. A project follows it when it touches a function.
@@ -25,6 +34,14 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
   Codex, and mounts no volume for their logins; `CLAUDE_CONFIG_DIR`, `GH_HOST` and the
   `postAttachCommand` with `gh auth setup-git` are gone with them, as are the directories the
   `Dockerfile` made for those volumes.
+- **No class of statics:** CodingStyle C-18 asks a family of functions without state for a namespace,
+  not a class whose every function is `static`; a class template such as `Bit<T>` stays, as does a
+  class used as a template argument. A project
+  moves such a class when it touches it, its file then named after the family in lower case (F-3).
+- **A large value with an error, on the AVR:** CodingStyle FN-8 names two exceptions to returning a
+  result, an object that exists already and a large value with an error where the profile says so;
+  the AVR's profile says so in AVR-8, from about 4 bytes on. A project changes such a function when
+  it touches it, and measures the size before and after.
 
 ## v0.20.0
 
