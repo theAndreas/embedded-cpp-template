@@ -11,6 +11,10 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
 `<namespace>-claude` and `<namespace>-gh` are no longer used and can be removed with
 `docker volume rm`.
 
+- **No code for later, in a library:** `AGENTS.md` says that the rule does not ask for a caller
+  in the repository: a function of the public API is used where a sketch, a program or another
+  library has a use for it. What the rule forbids is what no use case asks for. A firmware's
+  `AGENTS.md` is unchanged, and a project has nothing to do on the update.
 - **No Claude Code, Codex, gh or Node in the container:** the shared feature no longer depends on
   the official features of Claude Code, gh and Node, installs no extension of Claude Code or
   Codex, and mounts no volume for their logins; `CLAUDE_CONFIG_DIR`, `GH_HOST` and the
