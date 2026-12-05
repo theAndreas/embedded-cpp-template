@@ -205,6 +205,7 @@ class Duration {
 | E-2 | What the caller must ensure is a precondition: a `static_assert` where the compiler can check it, a `\pre` in the block otherwise. | Review |
 | E-3 | Misuse that can be found when compiling fails when compiling, and a test of what must not compile proves it: `add_compile_fail_tests()`. | `test/` |
 | E-4 | A function checks what it is given once, before it does anything, and then collects no error from a step that can no longer fail: one that has checked a row writes pixels that lie on the grid, and asks none of them. A function that cannot fail at all returns nothing. A question with one obvious no, whether a lookup found what it looked for or a frame is whole yet, answers a `bool`: there is no second reason for the caller to tell apart, and an error would only name the `false`. Collecting an error per pixel cost Wordclock some 500 bytes of flash, for errors that could not happen. | Review |
+| E-5 | A function with an unchecked twin of the same parameters names its checked form `...At`, as `at()` is the checked access of `std::array`: `GetPixel(column, row)` reads without asking, under a `\pre` (E-2), and `GetPixelAt(column, row)` returns the value or the error (E-1). The unchecked one is for a caller that has checked already (E-4), the checked one for any other. | Review |
 
 ## Names
 
