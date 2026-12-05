@@ -18,6 +18,8 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
 - **Check once, return nothing that cannot fail:** CodingStyle E-4 asks a function to check its input
   once and collect no error from steps that can no longer fail, one that cannot fail to return nothing,
   and a question with one obvious no to answer a `bool`. A project follows it when it touches a function.
+- **A checked twin ends in `At`:** CodingStyle E-5 names the checked form of a function with an
+  unchecked twin `...At`, as `at()` of `std::array`. A project renames such a pair when it touches it.
 - **No Claude Code, Codex, gh or Node in the container:** the shared feature no longer depends on
   the official features of Claude Code, gh and Node, installs no extension of Claude Code or
   Codex, and mounts no volume for their logins; `CLAUDE_CONFIG_DIR`, `GH_HOST` and the
