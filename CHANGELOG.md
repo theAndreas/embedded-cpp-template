@@ -15,6 +15,9 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
   in the repository: a function of the public API is used where a sketch, a program or another
   library has a use for it. What the rule forbids is what no use case asks for. A firmware's
   `AGENTS.md` is unchanged, and a project has nothing to do on the update.
+- **A library takes a dependency only for a reason:** CodingStyle M-3 and `AGENTS.md` of a library
+  ask for a reason that outweighs a new dependency, as every user has to install it too, and the
+  README to give it. A firmware is unchanged. A library with a dependency says in its README why.
 - **No Claude Code, Codex, gh or Node in the container:** the shared feature no longer depends on
   the official features of Claude Code, gh and Node, installs no extension of Claude Code or
   Codex, and mounts no volume for their logins; `CLAUDE_CONFIG_DIR`, `GH_HOST` and the

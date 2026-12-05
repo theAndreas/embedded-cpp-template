@@ -59,6 +59,10 @@ make tests     # GoogleTest on the host
   library where every target has it, then the library like it that the project uses, as the
   ETL or Utl (M-3). Only what none has is written, once and for reuse, in a module folder of its
   own with its test; say in your answer what you wrote and why nothing existing would do.
+{%- if kind == 'library' %}
+- **No new dependency without its reason**: every user of the library has to install it too. A
+  library is taken only where much of it is used, and the README says why (M-3).
+{%- endif %}
 - **No heap, no exceptions, no RTTI**: no `new`, `malloc`, `throw`, `try`, `dynamic_cast`,
   `typeid` (M-1, M-2).
 - **No blocking and no `float` without its reason**: no busy wait in the library, no `double`
