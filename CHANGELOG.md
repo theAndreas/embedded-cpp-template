@@ -11,6 +11,10 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
 `<namespace>-claude` and `<namespace>-gh` are no longer used and can be removed with
 `docker volume rm`.
 
+- **A switch is `1` or `0`:** CodingStyle T-27 asks a switch of the configuration to be `1` or `0`,
+  tested as `#if X`, and no pair of names for its values, as `STD_ON` and `STD_OFF`, which a missing
+  definition turns on without a word. A project that still has such a pair moves off it when it
+  touches the switches; `-Wundef` reports a name `#if` does not know meanwhile.
 - **No code for later, in a library:** `AGENTS.md` says that the rule does not ask for a caller
   in the repository: a function of the public API is used where a sketch, a program or another
   library has a use for it. What the rule forbids is what no use case asks for. A firmware's
