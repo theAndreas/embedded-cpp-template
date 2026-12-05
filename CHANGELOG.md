@@ -15,6 +15,11 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
   in the repository: a function of the public API is used where a sketch, a program or another
   library has a use for it. What the rule forbids is what no use case asks for. A firmware's
   `AGENTS.md` is unchanged, and a project has nothing to do on the update.
+- **Fast integer types for local values:** CodingStyle T-1 asks a loop counter, an index or an
+  intermediate that is neither stored nor sent for `uint_fast8_t` or `uint_fast16_t`, the exact type
+  on an 8-bit target and a register on a 32-bit one; what is stored or sent keeps its exact width.
+  A project changes its counters when it touches them; the AVR's build shows no missing cast, a
+  build with `-Wconversion` for a 32-bit target does.
 - **No Claude Code, Codex, gh or Node in the container:** the shared feature no longer depends on
   the official features of Claude Code, gh and Node, installs no extension of Claude Code or
   Codex, and mounts no volume for their logins; `CLAUDE_CONFIG_DIR`, `GH_HOST` and the
