@@ -263,6 +263,29 @@ readonly UNUSED_INCLUDE_HEADER='// Copyright 2026 Andreas Burnickl
 #include <stdint.h>
 
 #endif  // DEMO_SRC_UNUSED_INCLUDE_H_'
+# A source of an Arduino library that hands a product of two bytes back as a byte: avr-gcc 7.3
+# warns of it under -Wconversion, GCC 15 and clang on the host let it pass, so that only the
+# warnings make examples gives the board's compiler find it.
+readonly NARROWING_SOURCE='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <stdint.h>
+
+uint8_t DemoProduct(uint8_t first, uint8_t second) { return first * second; }'
+# The finding make examples has to print for it.
+readonly NARROWING_FINDING='narrowing\.cpp:[0-9]+:[0-9]+: warning: conversion'
+# An example that includes SPI, a library that comes with the core and warns under -Wconversion
+# itself: make examples has to leave its warnings out, as those of the core.
+readonly SPI_EXAMPLE='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Begins the bus, with the library of the core.
+
+#include <SPI.h>
+
+void setup() { SPI.begin(); }
+
+void loop() {}'
 # The finding make tidy has to print for it.
 readonly UNUSED_INCLUDE_FINDING='unused_include\.h:[0-9]+:[0-9]+: .*\[misc-include-cleaner'
 # A .clang-tidy that turns misc-include-cleaner off for a folder of src/, src/off/, as Wordclock's
@@ -467,6 +490,29 @@ main() {
       failed+=("tidy-include-cleaner-off")
     fi
     rm -r src/off
+  fi
+  if [[ " ${checks[*]} " =~ \ examples\  && "${arduino}" == true && "${kind}" == library ]]; then
+    local output
+    echo "=== examples, an example that includes a library of the core"
+    mkdir -p examples/Spi
+    echo "${SPI_EXAMPLE}" > examples/Spi/Spi.ino
+    if ! output="$(run_check examples 2>&1)"; then
+      err "${output}"
+      err "make examples failed on examples/Spi, whose warnings lie in the core's SPI."
+      failed+=("examples-core-library")
+    fi
+    rm -r examples/Spi
+    echo "=== examples, a narrowing the board's compiler reports"
+    echo "${NARROWING_SOURCE}" > src/narrowing.cpp
+    if output="$(run_check examples 2>&1)"; then
+      err "make examples passed src/narrowing.cpp, which hands a product of two bytes back as one."
+      failed+=("examples-conversion")
+    elif ! grep -Eq "${NARROWING_FINDING}" <<< "${output}"; then
+      err "${output}"
+      err "make examples failed, but not on the conversion in src/narrowing.cpp."
+      failed+=("examples-conversion")
+    fi
+    rm src/narrowing.cpp
   fi
   if ((${#failed[@]} > 0)); then
     err "Failed: ${failed[*]}"

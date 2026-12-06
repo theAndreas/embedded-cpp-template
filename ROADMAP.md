@@ -88,6 +88,7 @@ gh, uv, clangd. Every project builds the same image again, and every machine doe
 | C-15 | An `if … else if` chain ends with `else` (CodingStyle T-24, MISRA C++:2023 9.4.1): `house-else-if-without-else`, as `hicpp-multiway-paths-covered`, which checked it, is gone in clang-tidy 23 | done |
 | C-16 | Unary minus only on a signed operand (CodingStyle T-25, MISRA C++:2023 8.3.1): `house-unary-minus-unsigned`, by the type before the promotion, as no check of clang-tidy and no warning of GCC or clang reports it | done |
 | C-17 | The signatures of copy and move functions (CodingStyle C-17, MISRA C++:2023 15.0.2): `house-copy-move-signature`, for the ref-qualifier `&` of an assignment, the `noexcept` of a move and the parameter, with a fix-it for the first two. `Misra.md` had named two checks that leave them out: `misc-unconventional-assign-operator` checks the return type, and `performance-noexcept-move-constructor` reports nothing under `-fno-exceptions`, as a small target builds; the ref-qualifier was in no rule and no check | done |
+| C-18 | The warnings of the host build in the build for each board (CodingStyle T-1, T-2): `make examples` gives arduino-cli `-Wconversion -Wsign-conversion -Wshadow`, as CMake and PlatformIO have them, and fails on a warning in the project's own files alone. avr-gcc 7.3 reports a narrowing after the promotion that GCC 15 and clang let pass, and a 32-bit board the cast back from a fast type, which MaxMatrix's T-1 work found by hand | done |
 
 ### M5 - A generic embedded library on the ETL
 
