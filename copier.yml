@@ -128,11 +128,20 @@ description:
   type: str
   help: One sentence that says what the library is, for library.properties and the README
   default: "{{ 'A firmware for the AVR.' if kind == 'firmware' else 'An Arduino library for the AVR.' if arduino else 'A C++ library for the AVR.' }}"
+  validator: >-
+    {% if not (description | regex_search('^[ -~]*$')) %}
+    ASCII only: it goes into sources, which make lint holds to ASCII (CodingStyle F-10).
+    {% endif %}
 
 author:
   type: str
   help: The author, for the copyright lines and library.properties
   default: Andreas Burnickl
+  validator: >-
+    {% if not (author | regex_search('^[ -~]*$')) %}
+    ASCII only: it goes into the copyright line of every source, which make lint holds to
+    ASCII (CodingStyle F-10); an umlaut as its two letters, Juergen.
+    {% endif %}
 
 copyright_year:
   type: int
