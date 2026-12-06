@@ -3,13 +3,16 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
-## Unreleased
+## v0.21.0
 
-Coding agents and gh out of the dev container. A project rebuilds its container after
-`copier update`. Whoever wants them adds their features to `dev.containers.defaultFeatures` in
-the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<namespace>-codex`,
-`<namespace>-claude` and `<namespace>-gh` are no longer used and can be removed with
-`docker volume rm`.
+Coding agents and gh out of the dev container, new rules of CodingStyle and `tools/lib/` in a
+folder for what each script serves. A minor version: a project rebuilds its container after
+`copier update`. Whoever wants the agents adds their features to
+`dev.containers.defaultFeatures` in the user settings of VS Code (see `.devcontainer/README.md`);
+the volumes `<namespace>-codex`, `<namespace>-claude` and `<namespace>-gh` are no longer used and
+can be removed with `docker volume rm`. A library with a dependency says in its README why; the
+other rules apply to code a project touches. A file of the project's own that names a script of
+`tools/lib/` by its old path names the new one.
 
 - **A switch is `1` or `0`:** CodingStyle T-27 asks a switch of the configuration to be `1` or `0`,
   tested as `#if X`, and no pair of names for its values, as `STD_ON` and `STD_OFF`, which a missing
