@@ -5,10 +5,12 @@ brings it.
 
 ## Unreleased
 
-`make lint` checks that every source is ASCII. A minor version: a project whose C++ sources,
-scripts or Python files hold a byte above 0x7F meets it on the update, and writes that char as an
-escape or by its name, as CodingStyle F-10 asks; any other has nothing to do. A new project's
-author and description are ASCII as well.
+Two checks of rules that review alone held: `make lint` checks that every source is ASCII, and
+`house-arduino-byte` reports Arduino's `byte`. A minor version: a project meets a finding where its
+C++ sources, scripts or Python files hold a byte above 0x7F, which it writes as an escape or by its
+name (CodingStyle F-10), and where it writes the type `byte`, which takes `uint8_t` for a number or
+its type of a byte for raw data (T-17); any other has nothing to do. A new project's author and
+description are ASCII as well.
 
 - **A source is ASCII, checked:** CodingStyle F-10 asks it, but only review checked it, and
   MaxMatrix had umlauts in its font, an example, a test script and a comment before anyone asked.
@@ -21,6 +23,17 @@ author and description are ASCII as well.
   author into the copyright line of every one, so that a new project of a Juergen written with an
   umlaut would fail `make lint` at once. `copier.yml` refuses either with a byte beyond ASCII and
   says why.
+- **`house-arduino-byte`: never Arduino's `byte` (CodingStyle T-17):** the rule was checked by
+  review alone, and MaxMatrix had the type in 248 lines of `src/`, as its own notes asked for it.
+  The check of the house module reports every place the type `::byte` of the global namespace is
+  written, a typedef or a using of it alike: a variable's, a parameter's or a return type, a cast,
+  a template argument, an alias of it where the alias is declared. A `byte` of a namespace, as
+  `std::byte` or a project's own after its pattern, a name or a comment that contains the word,
+  and the core's own header pass. A mock of the core in `test/mock/` is no system header in a
+  library of the template, so where it copies a signature of the core with `byte` it is reported,
+  and writes `uint8_t`; the alias it declares passes. No fix-it, as only the author knows whether
+  the byte is a number or raw data. `tests/tidy_module/arduino_byte.cpp` holds its cases.
+  ROADMAP C-9.
 
 ## v0.22.0
 
