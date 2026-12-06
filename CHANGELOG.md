@@ -3,7 +3,7 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
-## Unreleased
+## v0.23.0
 
 Two checks of rules that review alone held: `make lint` checks that every source is ASCII, and
 `house-arduino-byte` reports Arduino's `byte`. A minor version: a project meets a finding where its
