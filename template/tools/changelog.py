@@ -6,7 +6,8 @@
 Two pull requests that each write their entry into CHANGELOG.md write the same lines, those
 under its top heading, and whichever is merged second conflicts with the first, every time.
 So a change does not touch CHANGELOG.md: it adds a file of its own to changelog.d/, named
-after its branch, a / of the branch's name written as -, which no other change writes. A
+after its branch, a / of the branch's name written as -, which no other change writes; a
+file whose name starts with a dot, as .gitkeep, is no entry and is left alone. A
 release gathers them into a section of CHANGELOG.md, under the version's heading above the
 others, and removes them.
 
@@ -29,8 +30,9 @@ and join what they say twice.
                        of `make lint`.
     release [VERSION]  Gathers the entries into CHANGELOG.md and removes their files; the
                        version is the one given, above the last one of CHANGELOG.md and
-                       written with its v or without as that one is, or the last one raised by
-                       the greatest kind of the entries. Prints the version, for its tag.
+                       written with its v or without as that one is, with a v where it is the
+                       first; or the last one raised by the greatest kind of the entries.
+                       Prints the version, for its tag.
 
 --root names the repository, the folder above tools/ by default.
 
@@ -91,7 +93,7 @@ def strays(root: Path) -> list[str]:
         return []
     return [f'{path}: changelog.d/ holds a file <name>.md for each entry, nothing else'
             for path in sorted(folder.iterdir())
-            if not (path.is_file() and path.suffix == '.md')]
+            if not (path.is_file() and path.suffix == '.md') and not path.name.startswith('.')]
 
 
 def check(root: Path) -> int:
@@ -150,7 +152,11 @@ def release(root: Path, version: str | None) -> int:
         print('changelog.d/ holds no entry to release', file=sys.stderr)
         return 1
     path = root / 'CHANGELOG.md'
-    changelog = path.read_text(encoding='utf-8') if path.is_file() else HEADER
+    try:
+        changelog = path.read_text(encoding='utf-8') if path.is_file() else HEADER
+    except UnicodeDecodeError:
+        print(f'{path} is not UTF-8', file=sys.stderr)
+        return 1
     if version is None:
         kind = max((entry.kind for entry in gathered), key=KINDS.index)
         try:
@@ -169,8 +175,9 @@ def release(root: Path, version: str | None) -> int:
             print(f'{version} is not above the last version of CHANGELOG.md, '
                   f'{last[0]}{".".join(map(str, last[1]))}', file=sys.stderr)
             return 1
-        if last:
-            version = last[0] + '.'.join(given.groups())
+        # The tag is the version, and the release workflow runs on a tag v*: the first version
+        # has its v, the others take the last one's.
+        version = (last[0] if last else 'v') + '.'.join(given.groups())
     path.write_text(insert(changelog, section(version, gathered)), encoding='utf-8')
     for entry in gathered:
         entry.path.unlink()

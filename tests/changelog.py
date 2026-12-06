@@ -6,13 +6,14 @@
 
 check passes where changelog.d/ is missing or holds entries, and fails on a file whose first line
 is no kind of version, with no blank line after it, with nothing after it or not in UTF-8, and on
-a folder or a file not *.md in changelog.d/, each with a message rather than a traceback. release
-gathers the entries into a section above the last version, the leads first and the lists after,
-in the order of the file names; raises the version by the greatest kind and keeps its v; takes a
-version given, written with the v of the last one or without as that one is; removes the files it
-gathered; and refuses where there is nothing, an entry is wrong, changelog.d/ holds what is no
-file *.md, the version cannot be told, is none, or is not above the last one of CHANGELOG.md,
-without touching a file. The template's own changelog.d/ passes check as well.
+a folder or a file not *.md in changelog.d/, each with a message rather than a traceback; a
+.gitkeep passes. release gathers the entries into a section above the last version, the leads
+first and the lists after, in the order of the file names; raises the version by the greatest
+kind and keeps its v; takes a version given, written with the v of the last one or without as
+that one is, with a v as the first; removes the files it gathered; and refuses where there is
+nothing, an entry is wrong, changelog.d/ holds what is no file *.md, the version cannot be told,
+is none, or is not above the last one of CHANGELOG.md, or CHANGELOG.md is not UTF-8, without
+touching a file. The template's own changelog.d/ passes check as well.
 
 Usage:
   tests/changelog.py
@@ -152,11 +153,17 @@ Third lead.
         errors.append(f"release of 1.3.0: printed {result.stdout.strip()!r}, not the v of v1.2.3")
 
     root = repository(work, "given", {"x.md": "patch\n\n- X.\n"}, None)
+    (root / "changelog.d" / ".gitkeep").write_text("")
+    expect(errors, "check of changelog.d/ with a .gitkeep", run(root, "check"), 0)
     result = run(root, "release", "0.1.0")
     expect(errors, "release of a version given without CHANGELOG.md", result, 0)
     written = (root / "CHANGELOG.md").read_text()
-    if written != "# Changes\n\n## 0.1.0\n\n- X.\n":
+    if result.stdout.strip() != "v0.1.0" or written != "# Changes\n\n## v0.1.0\n\n- X.\n":
         errors.append(f"release without CHANGELOG.md: wrote {written!r}")
+
+    root = repository(work, "not_utf8", {"x.md": "patch\n\n- X.\n"}, None)
+    (root / "CHANGELOG.md").write_bytes(b"# Changes\n\n\xff\n")
+    expect(errors, "release into a CHANGELOG.md not in UTF-8", run(root, "release", "1.0.0"), 1)
 
     refused = {
         "nothing to release": ({}, CHANGELOG, ()),
