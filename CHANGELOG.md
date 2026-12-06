@@ -4,6 +4,66 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.24.0
+
+`house-unused-core-include` reports an include of the core's header that a file does not use,
+`house-no-friend` takes a CRTP base by its bare name, and the changelog is kept as an entry for
+each change in `changelog.d/`, which `make changelog` gathers into `CHANGELOG.md` for a release,
+the version written into the files that name it. A minor version: a project meets a finding where
+a file includes `Arduino.h` or `<avr/io.h>` and names nothing of the core, its variant or the
+part's registers, and removes the include, as the fix-it does. One that keeps a `CHANGELOG.md`
+moves what stands under a heading of no version yet, as `## Unreleased`, into a file of
+`changelog.d/`, its first line the kind of version; one that keeps none gets one from the update,
+and gives its first release a version, `make changelog VERSION=`. Either writes the entries of
+its changes into `changelog.d/` from then on, and no longer sets the version by hand before its
+tag. One that wrote a `using` alias only for `house-no-friend` may drop it.
+
+- **An unused include of the core's header, checked (CodingStyle F-5):** `misc-include-cleaner`
+  leaves out every header its option `IgnoreHeaders` lists, the core's, the variants' and
+  avr-libc's of a part's registers, used or not, so that a header of `src/` that included
+  `Arduino.h` without using it passed `make tidy`, while clangd, which reads it against the mock,
+  reported it. MaxMatrix had four (its #190). The new check of the house module reads the same
+  list: an include of a header it names is reported where the file names nothing that a header of
+  the list declares, as a function, a variable, a member, a type or a macro, `Serial`, `F()`,
+  `HIGH`, `A0` or `PORTB`, a macro tested by `#ifdef` or named in a `#define` among them, nor
+  defines a function one of them declares, as `setup()`; `uint8_t` does not count, though the core
+  includes `<stdint.h>`. An include whose line says `IWYU pragma: keep` or `export` passes, a
+  block of `begin_keep` and `end_keep` does not. The
+  pass of the includes of each header runs it beside `misc-include-cleaner`, each where the
+  `.clang-tidy` of the header's folder turns it on, and the sources read it with the other checks;
+  the `-include Arduino.h` of a sketch is no include of the file. Of the two ways ROADMAP I-16
+  named, the core's header kept out of the list reported four of five headers that use the core,
+  and the host's database failed on every header that names what the mock lacks.
+  `tests/tidy_module/unused_core_include/` holds its cases, one file each, and `tests/check.sh`
+  gives the demo a header that includes the core and names nothing of it. ROADMAP C-19.
+- **A CRTP base befriended by its bare name passes:** CodingStyle C-12 lets a class befriend its
+  own CRTP base, and the check took it written with its arguments or through an alias, but not by
+  the bare name of the base's template, `friend class Overlay;`. The base's injected name, which
+  the class inherits, makes that the very specialization the class derives from, so it is the
+  same friend; the check now compares it with the class's direct bases. Wordclock met it in 19
+  classes, its command parsers and overlays. A bare name whose base is another class's, or a base
+  of a base, is still reported. A variadic base, whose arguments hold the class in a parameter
+  pack, passes by either spelling.
+- **The changelog, an entry for each change:** two pull requests that each wrote their entry into
+  `CHANGELOG.md` wrote the same lines, those under its top heading, and whichever was merged
+  second conflicted with the first, in the template as in a project made from it. A change now
+  adds a file to `changelog.d/`, named after its branch: the kind of version it asks for, major,
+  minor or patch, then its lead and its list. `tools/changelog.py release`, behind
+  `make changelog`, gathers them under the version's heading, the last version raised by the
+  greatest kind or `VERSION=` given, removes their files and prints the version for the tag;
+  `make lint` fails on a file of `changelog.d/` that is no entry. A project made from the
+  template has a `CHANGELOG.md` of its own from the start, as Utl, which kept none, had nothing
+  but the release notes GitHub writes, a list of the titles of its pull requests. `AGENTS.md` and
+  the agent `code-reviewer` ask for the entry in `changelog.d/`, and the template keeps its own
+  changelog the same way. `tests/changelog.py` holds the cases of the script.
+- **The version of a release, written where the tag is compared with it:** `release.yml` refuses
+  a tag that `library.properties`, `library.json` or `project()` of `CMakeLists.txt` names
+  otherwise, and each had to be set by hand before the tag. `tools/changelog.py release`, behind
+  `make changelog`, now writes the version it gathers the entries under into each of them that
+  there is, without its `v`: `project()` only where it says `VERSION`, as an Arduino library's
+  `CMakeLists.txt` need not. Where a file that has to name the version names none, it refuses
+  and changes nothing. `tests/changelog.py` and `tests/check.sh` hold its cases.
+
 ## v0.23.0
 
 Two checks of rules that review alone held: `make lint` checks that every source is ASCII, and
