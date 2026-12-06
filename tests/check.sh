@@ -274,7 +274,8 @@ readonly NOT_ASCII_SOURCE
 readonly NOT_ASCII_FINDING='not_ascii\.cpp:4:// The size'
 readonly NOT_ASCII_RULE='Not ASCII \(CodingStyle F-10\)'
 # An entry of changelog.d/ whose first line is no kind of version: make lint has to name it. And
-# a good one, which make changelog gathers into a CHANGELOG.md the project did not keep before.
+# a good one, which make changelog gathers as the first version into the CHANGELOG.md the
+# template wrote.
 readonly BAD_CHANGELOG_ENTRY='Unreleased
 
 - **Something:** changed.'
@@ -282,9 +283,7 @@ readonly BAD_CHANGELOG_FINDING='changelog\.d/bad\.md: the first line is the kind
 readonly CHANGELOG_ENTRY='minor
 
 - **Something:** changed.'
-readonly CHANGELOG_RELEASED='# Changes
-
-## v0.1.0
+readonly CHANGELOG_RELEASED='## v0.1.0
 
 - **Something:** changed.'
 # A source of an Arduino library that hands a product of two bytes back as a byte: avr-gcc 7.3
@@ -589,12 +588,15 @@ main() {
     if output="$(make changelog VERSION=v0.1.0 2>&1)"; then
       released="$(< CHANGELOG.md)"
     fi
-    if [[ "${released}" != "${CHANGELOG_RELEASED}" || -e changelog.d/good.md ]]; then
+    # The template's header, then the section.
+    if [[ "${released}" != "# Changes"*$'\n\n'"${CHANGELOG_RELEASED}" ||
+      -e changelog.d/good.md ]]; then
       err "${output}"
       err "make changelog did not gather changelog.d/good.md into CHANGELOG.md as v0.1.0."
       failed+=("changelog")
     fi
-    rm -rf changelog.d CHANGELOG.md
+    rm -rf changelog.d
+    git checkout --quiet -- CHANGELOG.md
   fi
   if [[ " ${checks[*]} " =~ \ examples\  && "${arduino}" == true && "${kind}" == library ]]; then
     local output

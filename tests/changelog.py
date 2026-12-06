@@ -5,14 +5,14 @@
 """Checks template/tools/changelog.py, each case in a repository of its own in a temporary folder.
 
 check passes where changelog.d/ is missing or holds entries, and fails on a file whose first line
-is no kind of version, with no blank line after it, or with nothing after it, and on a folder or a
-file not *.md in changelog.d/. release gathers the
-entries into a section above the last version, the leads first and the lists after, in the order
-of the file names; raises the version by the greatest kind and keeps its v; takes a version given;
-removes the files it gathered; and refuses where there is nothing, an entry is wrong, changelog.d/
-holds what is no file *.md, the version cannot be told, is none, or is not above the last one of
-CHANGELOG.md, without touching a file. The template's own
-changelog.d/ passes check as well.
+is no kind of version, with no blank line after it, with nothing after it or not in UTF-8, and on
+a folder or a file not *.md in changelog.d/, each with a message rather than a traceback. release
+gathers the entries into a section above the last version, the leads first and the lists after,
+in the order of the file names; raises the version by the greatest kind and keeps its v; takes a
+version given, written with the v of the last one or without as that one is; removes the files it
+gathered; and refuses where there is nothing, an entry is wrong, changelog.d/ holds what is no
+file *.md, the version cannot be told, is none, or is not above the last one of CHANGELOG.md,
+without touching a file. The template's own changelog.d/ passes check as well.
 
 Usage:
   tests/changelog.py
@@ -51,7 +51,7 @@ def repository(work: Path, name: str, entries: dict[str, str], changelog: str | 
     root = work / name
     (root / "changelog.d").mkdir(parents=True)
     for file, text in entries.items():
-        (root / "changelog.d" / file).write_text(text)
+        (root / "changelog.d" / file).write_text(text, errors="surrogateescape")
     if changelog is not None:
         (root / "CHANGELOG.md").write_text(changelog)
     return root
@@ -64,6 +64,8 @@ def files(root: Path) -> dict[str, str]:
 def expect(errors: list[str], case: str, result: subprocess.CompletedProcess, status: int) -> None:
     if result.returncode != status:
         errors.append(f"{case}: ended with {result.returncode}, not {status}: {result.stderr}")
+    elif "Traceback" in result.stderr:
+        errors.append(f"{case}: ended in a traceback, not a message: {result.stderr}")
 
 
 def check_cases(work: Path) -> list[str]:
@@ -79,11 +81,13 @@ def check_cases(work: Path) -> list[str]:
         "blank": "minor\nLead.\n",
         "nothing": "minor\n\n\n",
         "empty": "",
+        "no UTF-8": "minor\n\n- Gr\udcff.\n",
     }
     for case, text in bad.items():
         root = repository(work, f"bad_{case}", {"x.md": text}, None)
         expect(errors, f"check of an entry with {case}", run(root, "check"), 1)
-    strays = {"a folder": "feature/foo.md", "a file not *.md": "other.txt"}
+    strays = {"a folder": "feature/foo.md", "a file not *.md": "other.txt",
+              "a folder *.md": "dir.md/x.md"}
     for case, name in strays.items():
         root = repository(work, f"stray_{name.replace('/', '_')}", {"y.md": "patch\n\n- Y.\n"},
                           CHANGELOG)
@@ -139,6 +143,13 @@ Third lead.
         top = f"# Changes\n\nWhat changed.\n\n## {version}\n\n- X.\n\n## 1.2.3"
         if not written.startswith(top):
             errors.append(f"release of {kind}: wrote {written!r}")
+
+    root = repository(work, "given_without_v", {"x.md": "patch\n\n- X.\n"}, CHANGELOG)
+    result = run(root, "release", "1.3.0")
+    expect(errors, "release of a version given without v", result, 0)
+    written = (root / "CHANGELOG.md").read_text()
+    if result.stdout.strip() != "v1.3.0" or "## v1.3.0\n" not in written:
+        errors.append(f"release of 1.3.0: printed {result.stdout.strip()!r}, not the v of v1.2.3")
 
     root = repository(work, "given", {"x.md": "patch\n\n- X.\n"}, None)
     result = run(root, "release", "0.1.0")

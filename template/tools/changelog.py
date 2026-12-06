@@ -28,9 +28,9 @@ and join what they say twice.
                        anything there but a file *.md, which a release would leave out. Part
                        of `make lint`.
     release [VERSION]  Gathers the entries into CHANGELOG.md and removes their files; the
-                       version is the one given, above the last one of CHANGELOG.md, or the
-                       last one raised by the greatest kind of the entries. Prints the version,
-                       for its tag.
+                       version is the one given, above the last one of CHANGELOG.md and
+                       written with its v or without as that one is, or the last one raised by
+                       the greatest kind of the entries. Prints the version, for its tag.
 
 --root names the repository, the folder above tools/ by default.
 
@@ -55,7 +55,10 @@ class Entry:
 
     def __init__(self, path: Path):
         self.path = path
-        lines = path.read_text(encoding='utf-8').splitlines()
+        try:
+            lines = path.read_text(encoding='utf-8').splitlines()
+        except UnicodeDecodeError:
+            lines = ['(not UTF-8)']
         self.kind = lines[0].strip() if lines else ''
         self.blank = len(lines) > 1 and not lines[1].strip()
         body = lines[2:]
@@ -78,7 +81,7 @@ def entries(root: Path) -> list[Entry]:
     folder = root / 'changelog.d'
     if not folder.is_dir():
         return []
-    return [Entry(path) for path in sorted(folder.glob('*.md'))]
+    return [Entry(path) for path in sorted(folder.glob('*.md')) if path.is_file()]
 
 
 def strays(root: Path) -> list[str]:
@@ -166,6 +169,8 @@ def release(root: Path, version: str | None) -> int:
             print(f'{version} is not above the last version of CHANGELOG.md, '
                   f'{last[0]}{".".join(map(str, last[1]))}', file=sys.stderr)
             return 1
+        if last:
+            version = last[0] + '.'.join(given.groups())
     path.write_text(insert(changelog, section(version, gathered)), encoding='utf-8')
     for entry in gathered:
         entry.path.unlink()
