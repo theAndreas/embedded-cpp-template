@@ -13,7 +13,10 @@ kind and keeps its v; takes a version given, written with the v of the last one 
 that one is, with a v as the first; removes the files it gathered; and refuses where there is
 nothing, an entry is wrong, changelog.d/ holds what is no file *.md, the version cannot be told,
 is none, or is not above the last one of CHANGELOG.md, or CHANGELOG.md is not UTF-8, without
-touching a file. The template's own changelog.d/ passes check as well.
+touching a file. And it writes the version, without its v, into library.properties, library.json
+and project() of CMakeLists.txt, where there are, the last only where it says VERSION if there is
+a library.properties; where a file that has to name the version names none, it refuses. The
+template's own changelog.d/ passes check as well.
 
 Usage:
   tests/changelog.py
@@ -184,9 +187,58 @@ Third lead.
     return errors
 
 
+PROPERTIES = "name=Demo\nversion=0.1.0\nauthor=Someone\n"
+LIBRARY_JSON = ('{\n  "name": "Demo",\n  "version": "0.1.0",\n'
+                '  "dependencies": {"x": {"version": "1.0.0"}}\n}\n')
+CMAKE = "cmake_minimum_required(VERSION 3.25)\nproject(Demo VERSION 0.1.0 LANGUAGES CXX)\n"
+CMAKE_WITHOUT = "cmake_minimum_required(VERSION 3.25)\nproject(Demo LANGUAGES CXX)\n"
+
+
+def version_cases(work: Path) -> list[str]:
+    """The version written into the files that name it, or none of them touched."""
+    errors = []
+    written = {
+        "an Arduino library": {"library.properties": PROPERTIES, "library.json": LIBRARY_JSON,
+                               "CMakeLists.txt": CMAKE},
+        "an Arduino library whose project() has no VERSION": {
+            "library.properties": PROPERTIES, "CMakeLists.txt": CMAKE_WITHOUT},
+        "a library of CMake alone": {"CMakeLists.txt": CMAKE},
+    }
+    for case, project in written.items():
+        root = repository(work, f"version_{len(errors)}_{case.replace(' ', '_')}",
+                          {"x.md": "minor\n\n- X.\n"}, CHANGELOG)
+        for name, text in project.items():
+            (root / name).write_text(text)
+        expect(errors, f"release of {case}", run(root, "release"), 0)
+        for name, text in project.items():
+            wanted = text.replace("version=0.1.0", "version=1.3.0").replace(
+                '"version": "0.1.0"', '"version": "1.3.0"').replace(
+                "VERSION 0.1.0", "VERSION 1.3.0")
+            if (root / name).read_text() != wanted:
+                errors.append(f"release of {case}: wrote {(root / name).read_text()!r} "
+                              f"into {name}, not {wanted!r}")
+
+    refused = {
+        "a library.properties without version=": {"library.properties": "name=Demo\n"},
+        "a library.json without version": {"library.properties": PROPERTIES,
+                                           "library.json": '{"name": "Demo"}\n'},
+        "a project() without VERSION and no library.properties": {"CMakeLists.txt": CMAKE_WITHOUT},
+    }
+    for case, project in refused.items():
+        root = repository(work, f"version_refused_{len(errors)}_{case.replace(' ', '_')}",
+                          {"x.md": "minor\n\n- X.\n"}, CHANGELOG)
+        for name, text in project.items():
+            (root / name).write_text(text)
+        before = files(root)
+        expect(errors, f"release of {case}", run(root, "release"), 1)
+        if files(root) != before:
+            errors.append(f"release of {case}: changed the files")
+    return errors
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as work:
-        errors = check_cases(Path(work)) + release_cases(Path(work))
+        errors = check_cases(Path(work)) + release_cases(Path(work)) + version_cases(Path(work))
     for error in errors:
         print(error, file=sys.stderr)
     if errors:

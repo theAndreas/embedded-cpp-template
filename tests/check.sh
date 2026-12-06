@@ -275,7 +275,8 @@ readonly NOT_ASCII_FINDING='not_ascii\.cpp:4:// The size'
 readonly NOT_ASCII_RULE='Not ASCII \(CodingStyle F-10\)'
 # An entry of changelog.d/ whose first line is no kind of version: make lint has to name it. And
 # a good one, which make changelog gathers as the first version into the CHANGELOG.md the
-# template wrote.
+# template wrote, the version written into library.properties, or project() of CMakeLists.txt
+# where there is none, as release.yml compares the tag with it.
 readonly BAD_CHANGELOG_ENTRY='Unreleased
 
 - **Something:** changed.'
@@ -283,7 +284,7 @@ readonly BAD_CHANGELOG_FINDING='changelog\.d/bad\.md: the first line is the kind
 readonly CHANGELOG_ENTRY='minor
 
 - **Something:** changed.'
-readonly CHANGELOG_RELEASED='## v0.1.0
+readonly CHANGELOG_RELEASED='## v0.2.0
 
 - **Something:** changed.'
 # A source of an Arduino library that hands a product of two bytes back as a byte: avr-gcc 7.3
@@ -585,18 +586,29 @@ main() {
     echo "=== changelog, an entry gathered into CHANGELOG.md"
     echo "${CHANGELOG_ENTRY}" > changelog.d/good.md
     local released=""
-    if output="$(make changelog VERSION=v0.1.0 2>&1)"; then
+    local version_file="CMakeLists.txt" version_line="VERSION 0.2.0"
+    if [[ -f library.properties ]]; then
+      version_file="library.properties" version_line="version=0.2.0"
+    fi
+    if output="$(make changelog VERSION=v0.2.0 2>&1)"; then
       released="$(< CHANGELOG.md)"
     fi
     # The template's header, then the section.
     if [[ "${released}" != "# Changes"*$'\n\n'"${CHANGELOG_RELEASED}" ||
       -e changelog.d/good.md ]]; then
       err "${output}"
-      err "make changelog did not gather changelog.d/good.md into CHANGELOG.md as v0.1.0."
+      err "make changelog did not gather changelog.d/good.md into CHANGELOG.md as v0.2.0."
+      failed+=("changelog")
+    elif ! grep -Fq "${version_line}" "${version_file}"; then
+      err "make changelog VERSION=v0.2.0 did not write ${version_line} into ${version_file}."
       failed+=("changelog")
     fi
     rm -rf changelog.d
-    git checkout --quiet -- CHANGELOG.md
+    local versioned
+    versioned="$(git ls-files CHANGELOG.md library.properties library.json CMakeLists.txt)"
+    local versioned_files
+    mapfile -t versioned_files <<< "${versioned}"
+    git checkout --quiet -- "${versioned_files[@]}"
   fi
   if [[ " ${checks[*]} " =~ \ examples\  && "${arduino}" == true && "${kind}" == library ]]; then
     local output
