@@ -99,8 +99,26 @@ class Width : public Scaled<Width<Unit>> {
   int Value() const { return 1; }
 };
 
+// In a class, by the bare name of the base's template: the base's injected
+// name, inherited, names the specialization the class derives from.
+class Inches : public Scaled<Inches> {
+  friend class Scaled;
+
+  int Value() const { return 4; }
+};
+
+// By the bare name of a variadic base's template: the class is an element of
+// the base's argument pack.
+template <typename... Parts>
+class Mixed {};
+
+class Tons : public Mixed<Tons> {
+  friend class Mixed;
+};
+
 int Total() {
-  return Meters{}.Twice() + Length<int>{}.Twice() + Width<int>{}.Twice();
+  return Meters{}.Twice() + Length<int>{}.Twice() + Width<int>{}.Twice() +
+         Inches{}.Twice();
 }
 
 // A base of another class's, or no base at all, is not the class's own.
@@ -110,6 +128,20 @@ class Feet : public Scaled<Meters> {
 
 class Yards {
   friend Scaled<Yards>;  // house: friend
+};
+
+// By the bare name, the inherited injected name is the base it names, which
+// here is another class's.
+class Miles : public Scaled<Meters> {
+  friend class Scaled;  // house: friend
+};
+
+// By the bare name, a CRTP base of the class that is no direct base: it is
+// a base of the base.
+class Kilo;
+class Gram : public Scaled<Kilo> {};
+class Kilo : public Gram {
+  friend class Scaled;  // house: friend
 };
 
 // A base that is no CRTP base.
