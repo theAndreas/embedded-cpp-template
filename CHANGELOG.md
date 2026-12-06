@@ -3,7 +3,7 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
-## Unreleased
+## v0.22.0
 
 The examples of an Arduino library are compiled with the warnings of the host build. A minor
 version: a project meets findings in its own files on the update, as the board's compiler sees
