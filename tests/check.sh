@@ -273,6 +273,19 @@ readonly NOT_ASCII_SOURCE
 # The finding make lint has to print for it, and the line that names the rule.
 readonly NOT_ASCII_FINDING='not_ascii\.cpp:4:// The size'
 readonly NOT_ASCII_RULE='Not ASCII \(CodingStyle F-10\)'
+# An entry of changelog.d/ whose first line is no kind of version: make lint has to name it. And
+# a good one, which make changelog gathers as the first version into the CHANGELOG.md the
+# template wrote.
+readonly BAD_CHANGELOG_ENTRY='Unreleased
+
+- **Something:** changed.'
+readonly BAD_CHANGELOG_FINDING='changelog\.d/bad\.md: the first line is the kind of version'
+readonly CHANGELOG_ENTRY='minor
+
+- **Something:** changed.'
+readonly CHANGELOG_RELEASED='## v0.1.0
+
+- **Something:** changed.'
 # A source of an Arduino library that hands a product of two bytes back as a byte: avr-gcc 7.3
 # warns of it under -Wconversion, GCC 15 and clang on the host let it pass, so that only the
 # warnings make examples gives the board's compiler find it.
@@ -557,6 +570,33 @@ main() {
       failed+=("lint-ascii")
     fi
     rm src/not_ascii.cpp
+    echo "=== lint, an entry of changelog.d/ that is none"
+    mkdir changelog.d
+    echo "${BAD_CHANGELOG_ENTRY}" > changelog.d/bad.md
+    if output="$(run_check lint 2>&1)"; then
+      err "make lint passed changelog.d/bad.md, whose first line is no kind of version."
+      failed+=("lint-changelog")
+    elif ! grep -Eq "${BAD_CHANGELOG_FINDING}" <<< "${output}"; then
+      err "${output}"
+      err "make lint failed, but did not name changelog.d/bad.md."
+      failed+=("lint-changelog")
+    fi
+    rm changelog.d/bad.md
+    echo "=== changelog, an entry gathered into CHANGELOG.md"
+    echo "${CHANGELOG_ENTRY}" > changelog.d/good.md
+    local released=""
+    if output="$(make changelog VERSION=v0.1.0 2>&1)"; then
+      released="$(< CHANGELOG.md)"
+    fi
+    # The template's header, then the section.
+    if [[ "${released}" != "# Changes"*$'\n\n'"${CHANGELOG_RELEASED}" ||
+      -e changelog.d/good.md ]]; then
+      err "${output}"
+      err "make changelog did not gather changelog.d/good.md into CHANGELOG.md as v0.1.0."
+      failed+=("changelog")
+    fi
+    rm -rf changelog.d
+    git checkout --quiet -- CHANGELOG.md
   fi
   if [[ " ${checks[*]} " =~ \ examples\  && "${arduino}" == true && "${kind}" == library ]]; then
     local output

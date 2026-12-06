@@ -25,6 +25,7 @@ _skip_if_exists:
   - /.devcontainer/apt-packages.txt
   - /Doxyfile.project
   - /tools/project.mk
+  - /CHANGELOG.md
 
 # The starting point of a new project, src/, test/, and the examples Basics and SelfCheck of a
 # library or platform/avr/ of a firmware: written only by `copier copy`, and only with the answer

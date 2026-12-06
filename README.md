@@ -67,8 +67,8 @@ one. Commit before an update, review the diff after it, and run `make check`.
   list in `.clang-tidy`, with the reason, and the merge keeps them. A job of its own goes into a
   workflow of its own.
 - **The project's**, never touched by an update: `README.md`, `CMakeLists.txt`,
-  `library.properties`, `library.json` and `extras/platformio/platformio.ini`, `Doxyfile.project`, `.devcontainer/apt-packages.txt`, `tools/project.sh`
-  and `tools/project.mk`, written where they do not exist yet, and `tools/stack.toml` with its `tools/stack_cuts.txt`, which the template does not write; and the starting point of a new
+  `library.properties`, `library.json` and `extras/platformio/platformio.ini`, `Doxyfile.project`, `.devcontainer/apt-packages.txt`, `tools/project.sh`,
+  `tools/project.mk` and `CHANGELOG.md`, written where they do not exist yet, and `tools/stack.toml` with its `tools/stack_cuts.txt`, which the template does not write; and the starting point of a new
   project, `src/` and `test/`, the examples `Basics` and `SelfCheck` of a library or
   `platform/avr/` of a firmware, written only by `copier copy` with the answer `skeleton`. An
   update neither brings back what a project deleted of it nor merges into what it changed.
@@ -106,6 +106,11 @@ carries exactly what a project's does: see [.devcontainer/README.md](.devcontain
    `copier.yml`; any other is copied as it is.
 2. `tests/check.sh` makes a project from the working tree and runs all of its checks. A single
    one runs faster: `tests/check.sh lint tests`.
-3. Add what changed to `CHANGELOG.md`, with what a project has to do on the update.
-4. Merge, and tag the version: `git tag -a v0.2.0 && git push origin v0.2.0`. `copier update`
-   takes the newest tag.
+3. Add what changed as an entry of its own to `changelog.d/`, a file named after the branch, with
+   what a project has to do on the update; not to `CHANGELOG.md`, which every pull request would
+   write at the same lines. `template/tools/changelog.py` says how an entry is written, and
+   `python3 template/tools/changelog.py --root . check` checks it, as CI does.
+4. Merge. For a release, `python3 template/tools/changelog.py --root . release` gathers the
+   entries into `CHANGELOG.md`, removes their files and prints the version; read the section,
+   join its leads where several say the same, commit, and tag the version:
+   `git tag -a v0.2.0 && git push origin v0.2.0`. `copier update` takes the newest tag.
