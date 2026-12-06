@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+#
+# Copyright 2026 Andreas Burnickl
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Checks template/tools/changelog.py, each case in a repository of its own in a temporary folder.
+
+check passes where changelog.d/ is missing or holds entries, and fails on a file whose first line
+is no kind of version, with no blank line after it, or with nothing after it. release gathers the
+entries into a section above the last version, the leads first and the lists after, in the order
+of the file names; raises the version by the greatest kind and keeps its v; takes a version given;
+removes the files it gathered; and refuses where there is nothing, an entry is wrong, the version
+cannot be told, or CHANGELOG.md has it already, without touching a file. The template's own
+changelog.d/ passes check as well.
+
+Usage:
+  tests/changelog.py
+"""
+
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "template" / "tools" / "changelog.py"
+
+CHANGELOG = """# Changes
+
+What changed.
+
+## v1.2.3
+
+The last one.
+
+- **Old:** item.
+"""
+
+
+def run(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "--root", str(root), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def repository(work: Path, name: str, entries: dict[str, str], changelog: str | None) -> Path:
+    root = work / name
+    (root / "changelog.d").mkdir(parents=True)
+    for file, text in entries.items():
+        (root / "changelog.d" / file).write_text(text)
+    if changelog is not None:
+        (root / "CHANGELOG.md").write_text(changelog)
+    return root
+
+
+def files(root: Path) -> dict[str, str]:
+    return {str(p.relative_to(root)): p.read_text() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def expect(errors: list[str], case: str, result: subprocess.CompletedProcess, status: int) -> None:
+    if result.returncode != status:
+        errors.append(f"{case}: ended with {result.returncode}, not {status}: {result.stderr}")
+
+
+def check_cases(work: Path) -> list[str]:
+    errors = []
+    empty = work / "empty"
+    empty.mkdir()
+    expect(errors, "check without changelog.d/", run(empty, "check"), 0)
+    good = repository(work, "good", {"a.md": "patch\n\nLead.\n", "b.md": "major\n\n- Item.\n"},
+                      None)
+    expect(errors, "check of entries", run(good, "check"), 0)
+    bad = {
+        "kind": "unreleased\n\nLead.\n",
+        "blank": "minor\nLead.\n",
+        "nothing": "minor\n\n\n",
+        "empty": "",
+    }
+    for case, text in bad.items():
+        root = repository(work, f"bad_{case}", {"x.md": text}, None)
+        expect(errors, f"check of an entry with {case}", run(root, "check"), 1)
+    expect(errors, "the template's own changelog.d/", run(ROOT, "check"), 0)
+    return errors
+
+
+def release_cases(work: Path) -> list[str]:
+    errors = []
+    root = repository(work, "release", {
+        "b-second.md": "minor\n\nSecond lead.\n\n- **B:** item\n  continued.\n",
+        "a-first.md": "patch\n\nFirst lead,\nwrapped.\n\n- **A:** item.\n- **A2:** item.\n",
+        "c-lead-only.md": "patch\n\nThird lead.\n",
+    }, CHANGELOG)
+    result = run(root, "release")
+    expect(errors, "release", result, 0)
+    if result.stdout.strip() != "v1.3.0":
+        errors.append(f"release: printed {result.stdout.strip()!r}, not 'v1.3.0'")
+    wanted = CHANGELOG.replace("## v1.2.3", """## v1.3.0
+
+First lead,
+wrapped.
+
+Second lead.
+
+Third lead.
+
+- **A:** item.
+- **A2:** item.
+- **B:** item
+  continued.
+
+## v1.2.3""")
+    if files(root) != {"CHANGELOG.md": wanted}:
+        errors.append(f"release: left {files(root)}, not CHANGELOG.md alone as wanted")
+
+    kinds = {"major": "2.0.0", "patch": "1.2.4"}
+    for kind, version in kinds.items():
+        root = repository(work, f"kind_{kind}", {"x.md": f"{kind}\n\n- X.\n"},
+                          CHANGELOG.replace("v1.2.3", "1.2.3"))
+        result = run(root, "release")
+        if result.stdout.strip() != version:
+            errors.append(f"release of {kind}: printed {result.stdout.strip()!r}, not {version}")
+
+    root = repository(work, "given", {"x.md": "patch\n\n- X.\n"}, None)
+    result = run(root, "release", "0.1.0")
+    expect(errors, "release of a version given without CHANGELOG.md", result, 0)
+    if (root / "CHANGELOG.md").read_text() != "# Changes\n\n## 0.1.0\n\n- X.\n":
+        errors.append(f"release without CHANGELOG.md: wrote {(root / 'CHANGELOG.md').read_text()!r}")
+
+    refused = {
+        "nothing to release": ({}, CHANGELOG, ()),
+        "a wrong entry": ({"x.md": "big\n\n- X.\n", "y.md": "patch\n\n- Y.\n"}, CHANGELOG, ()),
+        "no version to raise": ({"x.md": "patch\n\n- X.\n"}, "# Changes\n", ()),
+        "a version it has": ({"x.md": "patch\n\n- X.\n"}, CHANGELOG, ("v1.2.3",)),
+    }
+    for case, (entries, changelog, args) in refused.items():
+        root = repository(work, f"refused_{len(errors)}_{case.replace(' ', '_')}", entries,
+                          changelog)
+        before = files(root)
+        expect(errors, f"release with {case}", run(root, "release", *args), 1)
+        if files(root) != before:
+            errors.append(f"release with {case}: changed the files")
+    return errors
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory() as work:
+        errors = check_cases(Path(work)) + release_cases(Path(work))
+    for error in errors:
+        print(error, file=sys.stderr)
+    if errors:
+        return 1
+    print("changelog: all cases pass")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

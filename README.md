@@ -106,6 +106,11 @@ carries exactly what a project's does: see [.devcontainer/README.md](.devcontain
    `copier.yml`; any other is copied as it is.
 2. `tests/check.sh` makes a project from the working tree and runs all of its checks. A single
    one runs faster: `tests/check.sh lint tests`.
-3. Add what changed to `CHANGELOG.md`, with what a project has to do on the update.
-4. Merge, and tag the version: `git tag -a v0.2.0 && git push origin v0.2.0`. `copier update`
-   takes the newest tag.
+3. Add what changed as an entry of its own to `changelog.d/`, a file named after the branch, with
+   what a project has to do on the update; not to `CHANGELOG.md`, which every pull request would
+   write at the same lines. `template/tools/changelog.py` says how an entry is written, and
+   `python3 template/tools/changelog.py --root . check` checks it, as CI does.
+4. Merge. For a release, `python3 template/tools/changelog.py --root . release` gathers the
+   entries into `CHANGELOG.md`, removes their files and prints the version; read the section,
+   join its leads where several say the same, commit, and tag the version:
+   `git tag -a v0.2.0 && git push origin v0.2.0`. `copier update` takes the newest tag.
