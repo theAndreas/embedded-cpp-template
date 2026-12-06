@@ -65,8 +65,15 @@ def build_module() -> Path:
     return Path(result.stdout.strip().splitlines()[-1])
 
 
-def clang_tidy(module: Path, source: Path, *extra: str) -> dict[int, str]:
-    """Runs the module's checks on source; returns the message of each line reported."""
+def clang_tidy(
+    module: Path, source: Path, *extra: str
+) -> tuple[dict[int, str], list[str]]:
+    """Runs the module's checks on source.
+
+    Returns the message of each line of source reported, and each report in another header of
+    the cases, which is no system header, as one a check must make in the main file alone: for
+    those, extra holds a --header-filter.
+    """
     result = subprocess.run(
         [
             "uv",
@@ -90,13 +97,22 @@ def clang_tidy(module: Path, source: Path, *extra: str) -> dict[int, str]:
         check=False,
     )
     reports = {}
+    elsewhere = []
     for line in result.stdout.splitlines():
         match = REPORT.match(line)
-        if match and Path(match["file"]).resolve() == source.resolve():
+        if not match:
+            continue
+        file = Path(match["file"]).resolve()
+        if file == source.resolve():
             reports[int(match["line"])] = match["message"]
-    if result.returncode != 0 and not reports:
+        elif file.is_relative_to(CASES) and not file.is_relative_to(CASES / "system"):
+            elsewhere.append(
+                f"{source.relative_to(CASES)}: reported in "
+                f"{file.relative_to(CASES)}:{match['line']}: {match['message']}"
+            )
+    if result.returncode != 0 and not reports and not elsewhere:
         sys.exit(f"clang-tidy failed on {source}:\n{result.stdout}")
-    return reports
+    return reports, elsewhere
 
 
 def cases() -> list[Path]:
@@ -140,6 +156,9 @@ def check_fixed(
     """Applies the fix-its to a copy; it must compile and keep only the reports without one."""
     copy = work / source.name
     shutil.copyfile(source, copy)
+    # With the headers of its folder, which a case may include as its own.
+    for header in source.parent.glob("*.h"):
+        shutil.copyfile(header, work / header.name)
     clang_tidy(module, copy, "--fix")
     errors = []
     compiler = os.environ.get("CXX", "c++")
@@ -157,7 +176,7 @@ def check_fixed(
     left = {line: how for line, how in expected.items() if how != "fix"}
     errors += [
         f"after the fix-its: {error}"
-        for error in compare(source, left, clang_tidy(module, copy))
+        for error in compare(source, left, clang_tidy(module, copy)[0])
     ]
     return errors
 
@@ -168,7 +187,9 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as work:
         for source in cases():
             expected = marks(source)
-            errors += compare(source, expected, clang_tidy(module, source))
+            reports, elsewhere = clang_tidy(module, source, "--header-filter=.*")
+            errors += compare(source, expected, reports)
+            errors += elsewhere
             errors += check_fixed(module, source, expected, Path(work))
     for error in errors:
         print(error, file=sys.stderr)
