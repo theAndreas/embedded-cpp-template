@@ -59,10 +59,39 @@ clang::Decl const* TemplateOf(clang::QualType type) {
   return pattern == nullptr ? nullptr : pattern->getCanonicalDecl();
 }
 
+// Whether `type` is one of the direct bases of `self`, the very
+// specialization, with `self` among its template arguments: the friend names
+// the base by the bare name of its template, `friend class Scaled;`, which the
+// base's injected name, inherited, makes the specialization the class derives
+// from. It is a type of its own then, not one written with arguments.
+bool IsOwnCrtpBaseByName(clang::QualType type,
+                         clang::CXXRecordDecl const& self) {
+  auto const* const specialization{
+      llvm::dyn_cast_or_null<clang::ClassTemplateSpecializationDecl>(
+          type->getAsCXXRecordDecl())};
+  if (specialization == nullptr) {
+    return false;
+  }
+  bool is_a_base{false};
+  for (clang::CXXBaseSpecifier const& base : self.bases()) {
+    is_a_base = is_a_base ||
+                base.getType().getCanonicalType() == type.getCanonicalType();
+  }
+  bool names_self{false};
+  for (clang::TemplateArgument const& argument :
+       specialization->getTemplateArgs().asArray()) {
+    bool const is_type{argument.getKind() == clang::TemplateArgument::Type};
+    names_self = names_self || (is_type && ClassOf(argument.getAsType()) ==
+                                               self.getCanonicalDecl());
+  }
+  return is_a_base && names_self;
+}
+
 // Whether `friend_decl` names the class's own CRTP base: a specialization of
 // the class template of one of its direct bases, with the class itself among
-// its arguments. The derived side of the pattern IsOwnTypeParameter() lets
-// pass: the base calls the hooks the class keeps private to everyone else.
+// its arguments, written with them or by the bare name of the template. The
+// derived side of the pattern IsOwnTypeParameter() lets pass: the base calls
+// the hooks the class keeps private to everyone else.
 bool IsOwnCrtpBase(clang::FriendDecl const& friend_decl) {
   clang::TypeSourceInfo const* const written{friend_decl.getFriendType()};
   auto const* const self{
@@ -73,7 +102,7 @@ bool IsOwnCrtpBase(clang::FriendDecl const& friend_decl) {
   clang::QualType const friend_type{written->getType()};
   clang::Decl const* const base_template{TemplateOf(friend_type)};
   if (base_template == nullptr) {
-    return false;
+    return IsOwnCrtpBaseByName(friend_type, *self);
   }
   bool is_a_base{false};
   for (clang::CXXBaseSpecifier const& base : self->bases()) {
