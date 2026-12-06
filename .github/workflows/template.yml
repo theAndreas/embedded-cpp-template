@@ -32,8 +32,8 @@ jobs:
           # rules of template/pyproject.toml; the indent of the Doxygen blocks; the checks of our
           # own, which tidy builds in the project as well; that the cache of tools/tidy.sh
           # skips clang-tidy only where the result cannot differ; that clang reads a database of
-          # a GCC cross compiler as that compiler; and how tools/avr_stack.py follows a call
-          # through a pointer. Each against its cases.
+          # a GCC cross compiler as that compiler; and how tools/lib/stack/avr_stack.py follows
+          # a call through a pointer. Each against its cases.
           - name: The template's own scripts and their cases
             run: |
               uvx --from shellcheck-py==0.11.0.1 shellcheck --enable=check-extra-masked-returns \

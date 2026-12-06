@@ -2,8 +2,8 @@
 #
 # Copyright 2026 Andreas Burnickl
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Checks template/tools/lib/clang_database.py: that clang reads a database of a GCC cross
-compiler as that compiler compiles it.
+"""Checks template/tools/lib/build_systems/clang_database.py: that clang reads a database of a
+GCC cross compiler as that compiler compiles it.
 
 A compiler of our own stands in for avr-g++ in a temporary folder: it answers -v with its include
 folders and the -dump options with its version, as GCC does. The database of one source it
@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "template" / "tools" / "lib" / "clang_database.py"
+SCRIPT = ROOT / "template" / "tools" / "lib" / "build_systems" / "clang_database.py"
 VERSION = "7.3.0"
 INCLUDES = ["/opt/avr/include/c++", "/opt/avr/include"]
 

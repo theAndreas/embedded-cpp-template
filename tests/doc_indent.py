@@ -2,7 +2,7 @@
 #
 # Copyright 2026 Andreas Burnickl
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Checks template/tools/lib/doc_indent.py against the cases in tests/doc_indent/.
+"""Checks template/tools/lib/lint/doc_indent.py against the cases in tests/doc_indent/.
 
 Each case <name>.h is what clang-format may leave; <name>.expected.h is what --fix makes of
 it, and a case without one has to stay as it is. For each, --check fails exactly where --fix
@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "template" / "tools" / "lib" / "doc_indent.py"
+SCRIPT = ROOT / "template" / "tools" / "lib" / "lint" / "doc_indent.py"
 CASES = ROOT / "tests" / "doc_indent"
 
 
@@ -76,13 +76,13 @@ def check_column_limit(work: Path) -> list[str]:
     errors = []
     for limit, wanted in (("ColumnLimit: 100\n", 0), ("", 1)):
         project = work / f"limit{wanted}"
-        (project / "tools" / "lib").mkdir(parents=True)
-        shutil.copyfile(SCRIPT, project / "tools" / "lib" / "doc_indent.py")
+        (project / "tools" / "lib" / "lint").mkdir(parents=True)
+        shutil.copyfile(SCRIPT, project / "tools" / "lib" / "lint" / "doc_indent.py")
         (project / ".clang-format").write_text("BasedOnStyle: Google\n" + limit)
         source = project / "wide.h"
         source.write_text(WIDE)
         status = subprocess.run(
-            [sys.executable, str(project / "tools" / "lib" / "doc_indent.py"), "--check",
+            [sys.executable, str(project / "tools" / "lib" / "lint" / "doc_indent.py"), "--check",
              str(source)],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode
         if status != wanted:

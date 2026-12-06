@@ -2,11 +2,11 @@
 #
 # Copyright 2026 Andreas Burnickl
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Checks template/tools/lib/tidy_cache.py: that it skips clang-tidy only where the result
+"""Checks template/tools/lib/tidy/tidy_cache.py: that it skips clang-tidy only where the result
 cannot differ.
 
 A project of one source and one header is made in a temporary folder, with the script in its
-tools/lib/, and clang-tidy is called through it as run-clang-tidy.py calls it. A clang-tidy of
+tools/lib/tidy/, and clang-tidy is called through it as run-clang-tidy.py calls it. A clang-tidy of
 our own on the PATH notes each call before it hands it to the real one, so that a case sees
 whether clang-tidy ran. The cases: a pass is kept and skipped the next time; a finding is never
 kept, nor a warning that does not fail; a NOLINT counts, and so does a change of .clang-tidy;
@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template"
-SCRIPT = TEMPLATE / "tools" / "lib" / "tidy_cache.py"
+SCRIPT = TEMPLATE / "tools" / "lib" / "tidy" / "tidy_cache.py"
 CHECK = "cppcoreguidelines-avoid-non-const-global-variables"
 CLEAN = "inline int Value() { return 1; }\n"
 FINDING = "int global_value{0};\n"
@@ -50,8 +50,8 @@ class Project:
     def __init__(self, folder: Path, work: Path):
         self.folder = folder
         self.work = work
-        (folder / "tools" / "lib").mkdir(parents=True)
-        shutil.copy(SCRIPT, folder / "tools" / "lib" / "tidy_cache.py")
+        (folder / "tools" / "lib" / "tidy").mkdir(parents=True)
+        shutil.copy(SCRIPT, folder / "tools" / "lib" / "tidy" / "tidy_cache.py")
         (folder / "src").mkdir()
         (folder / "src" / "a.cpp").write_text('#include "a.h"\n')
         self.configure(f"-*,{CHECK}", "*")
@@ -76,7 +76,7 @@ class Project:
         log.write_text("")
         source = str(self.folder / "src" / "a.cpp")
         result = subprocess.run(
-            [sys.executable, str(self.folder / "tools" / "lib" / "tidy_cache.py"),
+            [sys.executable, str(self.folder / "tools" / "lib" / "tidy" / "tidy_cache.py"),
              f"-p={self.folder}", "-header-filter=src/", "-quiet", source],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
