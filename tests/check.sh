@@ -307,6 +307,29 @@ readonly NO_INCLUDE_CLEANER_CONFIG='InheritParentConfig: true
 Checks: -misc-include-cleaner'
 # The finding make tidy must not print for the header in src/off/.
 readonly OFF_UNUSED_INCLUDE_FINDING='off/unused_include\.h:[0-9]+:[0-9]+: .*\[misc-include-cleaner'
+# A header that includes the core's header and names nothing of it, as MaxMatrix had four (its
+# #190): misc-include-cleaner leaves the core out, used or not, and house-unused-core-include
+# reports it. Arduino.h for an Arduino library, else <avr/io.h>, which the same list names; @CORE@
+# and @GUARD@ are replaced. It goes into src/ and into src/off/, whose .clang-tidy turns
+# misc-include-cleaner off but not this check, so that the pass of the includes of each header
+# runs the one without the other there.
+readonly UNUSED_CORE_HEADER='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/*!
+ * \file
+ * \brief Includes the core and uses nothing of it.
+ */
+
+#ifndef @GUARD@
+#define @GUARD@
+
+#include <@CORE@>
+
+#endif  // @GUARD@'
+# The findings make tidy has to print for it.
+readonly UNUSED_CORE_FINDING='(^|/)src/unused_core\.h:[0-9]+:[0-9]+: .*\[house-unused-core-include'
+readonly OFF_UNUSED_CORE_FINDING='off/unused_core\.h:[0-9]+:[0-9]+: .*\[house-unused-core-include'
 # The same for a firmware.
 # shellcheck disable=SC2016
 readonly TWO_FIRMWARE_TARGETS='
@@ -499,6 +522,25 @@ main() {
       err "make tidy failed where src/off/.clang-tidy turns misc-include-cleaner off."
       failed+=("tidy-include-cleaner-off")
     fi
+    echo "=== tidy, a header that includes the core and uses nothing of it, in src/ and src/off/"
+    local core='avr/io.h'
+    if [[ "${arduino}" == true ]]; then
+      core='Arduino.h'
+    fi
+    sed -e "s|@CORE@|${core}|" -e 's/@GUARD@/DEMO_SRC_UNUSED_CORE_H_/' \
+      <<< "${UNUSED_CORE_HEADER}" > src/unused_core.h
+    sed -e "s|@CORE@|${core}|" -e 's/@GUARD@/DEMO_SRC_OFF_UNUSED_CORE_H_/' \
+      <<< "${UNUSED_CORE_HEADER}" > src/off/unused_core.h
+    if output="$(run_check tidy 2>&1)"; then
+      err "make tidy passed a header that includes ${core} and uses nothing of it."
+      failed+=("tidy-unused-core-include")
+    elif ! grep -Eq "${UNUSED_CORE_FINDING}" <<< "${output}" ||
+      ! grep -Eq "${OFF_UNUSED_CORE_FINDING}" <<< "${output}"; then
+      err "${output}"
+      err "make tidy failed, but not on the include of ${core} in src/ and in src/off/."
+      failed+=("tidy-unused-core-include")
+    fi
+    rm src/unused_core.h
     rm -r src/off
   fi
   if [[ " ${checks[*]} " =~ \ lint\  ]]; then

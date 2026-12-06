@@ -29,7 +29,20 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template"
 CASES = ROOT / "tests" / "tidy_module"
 STANDARD = "-std=c++11"
-SYSTEM = ["-isystem", str(CASES / "system")]
+SYSTEM = [
+    "-isystem",
+    str(CASES / "system"),
+    "-isystem",
+    str(CASES / "system" / "cores" / "demo"),
+    "-isystem",
+    str(CASES / "system" / "variants" / "demo"),
+]
+# What house-unused-core-include takes for the core, from misc-include-cleaner's option, as a
+# project's .clang-tidy sets it; that check itself is not run.
+CONFIG = (
+    "{Checks: '-*,house-*', CheckOptions: {misc-include-cleaner.IgnoreHeaders: "
+    "'.*/cores/[^/]+/.*;.*/variants/.*;.*/avr/io[^/]*\\.h'}}"
+)
 MARK = re.compile(r"//\s*house:\s*(\w+)")
 REPORT = re.compile(
     r"^(?P<file>[^:\s]+):(?P<line>\d+):\d+: warning: (?P<message>.*) \[house-[\w-]+\]$"
@@ -52,8 +65,15 @@ def build_module() -> Path:
     return Path(result.stdout.strip().splitlines()[-1])
 
 
-def clang_tidy(module: Path, source: Path, *extra: str) -> dict[int, str]:
-    """Runs the module's checks on source; returns the message of each line reported."""
+def clang_tidy(
+    module: Path, source: Path, *extra: str
+) -> tuple[dict[int, str], list[str]]:
+    """Runs the module's checks on source.
+
+    Returns the message of each line of source reported, and each report in another header of
+    the cases, which is no system header, as one a check must make in the main file alone: for
+    those, extra holds a --header-filter.
+    """
     result = subprocess.run(
         [
             "uv",
@@ -63,7 +83,7 @@ def clang_tidy(module: Path, source: Path, *extra: str) -> dict[int, str]:
             str(TEMPLATE),
             "clang-tidy",
             f"--load={module}",
-            "--config={Checks: '-*,house-*'}",
+            f"--config={CONFIG}",
             "--quiet",
             *extra,
             str(source),
@@ -77,13 +97,27 @@ def clang_tidy(module: Path, source: Path, *extra: str) -> dict[int, str]:
         check=False,
     )
     reports = {}
+    elsewhere = []
     for line in result.stdout.splitlines():
         match = REPORT.match(line)
-        if match and Path(match["file"]).resolve() == source.resolve():
+        if not match:
+            continue
+        file = Path(match["file"]).resolve()
+        if file == source.resolve():
             reports[int(match["line"])] = match["message"]
-    if result.returncode != 0 and not reports:
+        elif file.is_relative_to(CASES) and not file.is_relative_to(CASES / "system"):
+            elsewhere.append(
+                f"{source.relative_to(CASES)}: reported in "
+                f"{file.relative_to(CASES)}:{match['line']}: {match['message']}"
+            )
+    if result.returncode != 0 and not reports and not elsewhere:
         sys.exit(f"clang-tidy failed on {source}:\n{result.stdout}")
-    return reports
+    return reports, elsewhere
+
+
+def cases() -> list[Path]:
+    """The files of the cases; a check that decides for a whole file has a folder of its own."""
+    return sorted(CASES.rglob("*.cpp"))
 
 
 def marks(source: Path) -> dict[int, str]:
@@ -102,7 +136,7 @@ def compare(
     for line in sorted(expected.keys() | reports.keys()):
         how = expected.get(line)
         message = reports.get(line)
-        where = f"{source.name}:{line}"
+        where = f"{source.relative_to(CASES)}:{line}"
         if how is None:
             errors.append(f"{where}: reported, but not marked: {message}")
         elif message is None:
@@ -122,6 +156,9 @@ def check_fixed(
     """Applies the fix-its to a copy; it must compile and keep only the reports without one."""
     copy = work / source.name
     shutil.copyfile(source, copy)
+    # With the headers of its folder, which a case may include as its own.
+    for header in source.parent.glob("*.h"):
+        shutil.copyfile(header, work / header.name)
     clang_tidy(module, copy, "--fix")
     errors = []
     compiler = os.environ.get("CXX", "c++")
@@ -139,7 +176,7 @@ def check_fixed(
     left = {line: how for line, how in expected.items() if how != "fix"}
     errors += [
         f"after the fix-its: {error}"
-        for error in compare(source, left, clang_tidy(module, copy))
+        for error in compare(source, left, clang_tidy(module, copy)[0])
     ]
     return errors
 
@@ -148,16 +185,18 @@ def main() -> int:
     module = build_module()
     errors = []
     with tempfile.TemporaryDirectory() as work:
-        for source in sorted(CASES.glob("*.cpp")):
+        for source in cases():
             expected = marks(source)
-            errors += compare(source, expected, clang_tidy(module, source))
+            reports, elsewhere = clang_tidy(module, source, "--header-filter=.*")
+            errors += compare(source, expected, reports)
+            errors += elsewhere
             errors += check_fixed(module, source, expected, Path(work))
     for error in errors:
         print(error, file=sys.stderr)
     if errors:
         return 1
     print(
-        f"tidy_module: all cases pass ({', '.join(p.name for p in sorted(CASES.glob('*.cpp')))})"
+        f"tidy_module: all cases pass ({', '.join(str(p.relative_to(CASES)) for p in cases())})"
     )
     return 0
 
