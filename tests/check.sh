@@ -263,6 +263,16 @@ readonly UNUSED_INCLUDE_HEADER='// Copyright 2026 Andreas Burnickl
 #include <stdint.h>
 
 #endif  // DEMO_SRC_UNUSED_INCLUDE_H_'
+# A source with an umlaut in a comment, as MaxMatrix had in its font, an example, a test script
+# and a comment (CodingStyle F-10): make lint has to name its file and line. As bytes, so that
+# this script itself stays ASCII.
+NOT_ASCII_SOURCE="$(printf '%s\n' '// Copyright 2026 Andreas Burnickl' \
+  '// SPDX-License-Identifier: GPL-3.0-or-later' '' \
+  "// The size of a glyph, Gr$(printf '\xc3\xb6\xc3\x9f')e in German.")"
+readonly NOT_ASCII_SOURCE
+# The finding make lint has to print for it, and the line that names the rule.
+readonly NOT_ASCII_FINDING='not_ascii\.cpp:4:// The size'
+readonly NOT_ASCII_RULE='Not ASCII \(CodingStyle F-10\)'
 # A source of an Arduino library that hands a product of two bytes back as a byte: avr-gcc 7.3
 # warns of it under -Wconversion, GCC 15 and clang on the host let it pass, so that only the
 # warnings make examples gives the board's compiler find it.
@@ -490,6 +500,21 @@ main() {
       failed+=("tidy-include-cleaner-off")
     fi
     rm -r src/off
+  fi
+  if [[ " ${checks[*]} " =~ \ lint\  ]]; then
+    echo "=== lint, a source that is not ASCII"
+    local output
+    echo "${NOT_ASCII_SOURCE}" > src/not_ascii.cpp
+    if output="$(run_check lint 2>&1)"; then
+      err "make lint passed src/not_ascii.cpp, which has an umlaut."
+      failed+=("lint-ascii")
+    elif ! grep -Eq "${NOT_ASCII_FINDING}" <<< "${output}" ||
+      ! grep -Eq "${NOT_ASCII_RULE}" <<< "${output}"; then
+      err "${output}"
+      err "make lint failed, but did not name the umlaut of src/not_ascii.cpp."
+      failed+=("lint-ascii")
+    fi
+    rm src/not_ascii.cpp
   fi
   if [[ " ${checks[*]} " =~ \ examples\  && "${arduino}" == true && "${kind}" == library ]]; then
     local output

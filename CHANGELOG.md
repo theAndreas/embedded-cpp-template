@@ -3,6 +3,25 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
+## Unreleased
+
+`make lint` checks that every source is ASCII. A minor version: a project whose C++ sources,
+scripts or Python files hold a byte above 0x7F meets it on the update, and writes that char as an
+escape or by its name, as CodingStyle F-10 asks; any other has nothing to do. A new project's
+author and description are ASCII as well.
+
+- **A source is ASCII, checked:** CodingStyle F-10 asks it, but only review checked it, and
+  MaxMatrix had umlauts in its font, an example, a test script and a comment before anyone asked.
+  `tools/lint.sh` now names the file and the line of every byte above 0x7F in the C++ sources,
+  scripts and Python files of the repository, the template's own in `tools/` among them, and
+  fails; Markdown, where a dash or an arrow is text, is left alone. `house-else-if-without-else`
+  had an ellipsis in its header, now three dots. `tests/check.sh` gives the demo a source with an
+  umlaut in a comment, which `make lint` has to name. ROADMAP C-8.
+- **The author and the description of a new project are ASCII:** both go into the sources, the
+  author into the copyright line of every one, so that a new project of a Juergen written with an
+  umlaut would fail `make lint` at once. `copier.yml` refuses either with a byte beyond ASCII and
+  says why.
+
 ## v0.22.0
 
 The examples of an Arduino library are compiled with the warnings of the host build. A minor
