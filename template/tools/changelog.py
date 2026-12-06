@@ -6,8 +6,9 @@
 Two pull requests that each write their entry into CHANGELOG.md write the same lines, those
 under its top heading, and whichever is merged second conflicts with the first, every time.
 So a change does not touch CHANGELOG.md: it adds a file of its own to changelog.d/, named
-after its branch, which no other change writes. A release gathers them into a section of
-CHANGELOG.md, under the version's heading above the others, and removes them.
+after its branch, a / of the branch's name written as -, which no other change writes. A
+release gathers them into a section of CHANGELOG.md, under the version's heading above the
+others, and removes them.
 
 A file of changelog.d/ is Markdown; its first line is the kind of version the change asks
 for, major, minor or patch, and the entry follows after a blank line:
@@ -23,11 +24,13 @@ writes holds the leads of all the entries, in the order of their file names, the
 as one list. Where it gathers more than one entry, read the leads before the release's commit
 and join what they say twice.
 
-    check              Fails on a file of changelog.d/ that is not such an entry. Part of
-                       `make lint`.
+    check              Fails on a file of changelog.d/ that is not such an entry, and on
+                       anything there but a file *.md, which a release would leave out. Part
+                       of `make lint`.
     release [VERSION]  Gathers the entries into CHANGELOG.md and removes their files; the
-                       version is the one given, or the last one of CHANGELOG.md raised by the
-                       greatest kind of the entries. Prints the version, for its tag.
+                       version is the one given, above the last one of CHANGELOG.md, or the
+                       last one raised by the greatest kind of the entries. Prints the version,
+                       for its tag.
 
 --root names the repository, the folder above tools/ by default.
 
@@ -78,20 +81,38 @@ def entries(root: Path) -> list[Entry]:
     return [Entry(path) for path in sorted(folder.glob('*.md'))]
 
 
+def strays(root: Path) -> list[str]:
+    """What lies in changelog.d/ but is no file *.md, which no release would gather."""
+    folder = root / 'changelog.d'
+    if not folder.is_dir():
+        return []
+    return [f'{path}: changelog.d/ holds a file <name>.md for each entry, nothing else'
+            for path in sorted(folder.iterdir())
+            if not (path.is_file() and path.suffix == '.md')]
+
+
 def check(root: Path) -> int:
-    errors = [error for entry in entries(root) for error in entry.errors()]
+    errors = strays(root) + [error for entry in entries(root) for error in entry.errors()]
     for error in errors:
         print(error, file=sys.stderr)
     return 1 if errors else 0
 
 
-def next_version(changelog: str, kind: str) -> str:
-    """The last version of the changelog, raised by kind; its v kept, if it has one."""
+def last_version(changelog: str) -> tuple[str, tuple[int, int, int]] | None:
+    """The v of the changelog's last version, if it has one, and its numbers."""
     last = VERSION.search(changelog)
     if not last:
-        raise ValueError('CHANGELOG.md has no version yet: give the first one')
-    prefix = last.group(1)
+        return None
     major, minor, patch = (int(part) for part in last.group(2, 3, 4))
+    return last.group(1), (major, minor, patch)
+
+
+def next_version(changelog: str, kind: str) -> str:
+    """The last version of the changelog, raised by kind; its v kept, if it has one."""
+    last = last_version(changelog)
+    if not last:
+        raise ValueError('CHANGELOG.md has no version yet: give the first one')
+    prefix, (major, minor, patch) = last
     if kind == 'major':
         major, minor, patch = major + 1, 0, 0
     elif kind == 'minor':
@@ -134,9 +155,17 @@ def release(root: Path, version: str | None) -> int:
         except ValueError as error:
             print(error, file=sys.stderr)
             return 1
-    if re.search(rf'^## {re.escape(version)}\s*$', changelog, re.MULTILINE):
-        print(f'CHANGELOG.md has {version} already', file=sys.stderr)
-        return 1
+    else:
+        given = re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)', version)
+        if not given:
+            print(f'{version} is no version x.y.z', file=sys.stderr)
+            return 1
+        last = last_version(changelog)
+        numbers = tuple(int(part) for part in given.groups())
+        if last and numbers <= last[1]:
+            print(f'{version} is not above the last version of CHANGELOG.md, '
+                  f'{last[0]}{".".join(map(str, last[1]))}', file=sys.stderr)
+            return 1
     path.write_text(insert(changelog, section(version, gathered)), encoding='utf-8')
     for entry in gathered:
         entry.path.unlink()

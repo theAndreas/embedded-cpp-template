@@ -5,11 +5,13 @@
 """Checks template/tools/changelog.py, each case in a repository of its own in a temporary folder.
 
 check passes where changelog.d/ is missing or holds entries, and fails on a file whose first line
-is no kind of version, with no blank line after it, or with nothing after it. release gathers the
+is no kind of version, with no blank line after it, or with nothing after it, and on a folder or a
+file not *.md in changelog.d/. release gathers the
 entries into a section above the last version, the leads first and the lists after, in the order
 of the file names; raises the version by the greatest kind and keeps its v; takes a version given;
-removes the files it gathered; and refuses where there is nothing, an entry is wrong, the version
-cannot be told, or CHANGELOG.md has it already, without touching a file. The template's own
+removes the files it gathered; and refuses where there is nothing, an entry is wrong, changelog.d/
+holds what is no file *.md, the version cannot be told, is none, or is not above the last one of
+CHANGELOG.md, without touching a file. The template's own
 changelog.d/ passes check as well.
 
 Usage:
@@ -81,6 +83,17 @@ def check_cases(work: Path) -> list[str]:
     for case, text in bad.items():
         root = repository(work, f"bad_{case}", {"x.md": text}, None)
         expect(errors, f"check of an entry with {case}", run(root, "check"), 1)
+    strays = {"a folder": "feature/foo.md", "a file not *.md": "other.txt"}
+    for case, name in strays.items():
+        root = repository(work, f"stray_{name.replace('/', '_')}", {"y.md": "patch\n\n- Y.\n"},
+                          CHANGELOG)
+        (root / "changelog.d" / name).parent.mkdir(exist_ok=True)
+        (root / "changelog.d" / name).write_text("patch\n\n- X.\n")
+        expect(errors, f"check of changelog.d/ with {case}", run(root, "check"), 1)
+        before = files(root)
+        expect(errors, f"release of changelog.d/ with {case}", run(root, "release"), 1)
+        if files(root) != before:
+            errors.append(f"release of changelog.d/ with {case}: changed the files")
     expect(errors, "the template's own changelog.d/", run(ROOT, "check"), 0)
     return errors
 
@@ -119,20 +132,29 @@ Third lead.
         root = repository(work, f"kind_{kind}", {"x.md": f"{kind}\n\n- X.\n"},
                           CHANGELOG.replace("v1.2.3", "1.2.3"))
         result = run(root, "release")
+        expect(errors, f"release of {kind}", result, 0)
         if result.stdout.strip() != version:
             errors.append(f"release of {kind}: printed {result.stdout.strip()!r}, not {version}")
+        written = (root / "CHANGELOG.md").read_text()
+        top = f"# Changes\n\nWhat changed.\n\n## {version}\n\n- X.\n\n## 1.2.3"
+        if not written.startswith(top):
+            errors.append(f"release of {kind}: wrote {written!r}")
 
     root = repository(work, "given", {"x.md": "patch\n\n- X.\n"}, None)
     result = run(root, "release", "0.1.0")
     expect(errors, "release of a version given without CHANGELOG.md", result, 0)
-    if (root / "CHANGELOG.md").read_text() != "# Changes\n\n## 0.1.0\n\n- X.\n":
-        errors.append(f"release without CHANGELOG.md: wrote {(root / 'CHANGELOG.md').read_text()!r}")
+    written = (root / "CHANGELOG.md").read_text()
+    if written != "# Changes\n\n## 0.1.0\n\n- X.\n":
+        errors.append(f"release without CHANGELOG.md: wrote {written!r}")
 
     refused = {
         "nothing to release": ({}, CHANGELOG, ()),
         "a wrong entry": ({"x.md": "big\n\n- X.\n", "y.md": "patch\n\n- Y.\n"}, CHANGELOG, ()),
         "no version to raise": ({"x.md": "patch\n\n- X.\n"}, "# Changes\n", ()),
         "a version it has": ({"x.md": "patch\n\n- X.\n"}, CHANGELOG, ("v1.2.3",)),
+        "a version it has without v": ({"x.md": "patch\n\n- X.\n"}, CHANGELOG, ("1.2.3",)),
+        "a version below the last": ({"x.md": "patch\n\n- X.\n"}, CHANGELOG, ("v1.1.9",)),
+        "no version x.y.z": ({"x.md": "patch\n\n- X.\n"}, CHANGELOG, ("next",)),
     }
     for case, (entries, changelog, args) in refused.items():
         root = repository(work, f"refused_{len(errors)}_{case.replace(' ', '_')}", entries,
