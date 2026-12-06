@@ -45,6 +45,15 @@ the user settings of VS Code (see `.devcontainer/README.md`); the volumes `<name
   result, an object that exists already and a large value with an error where the profile says so;
   the AVR's profile says so in AVR-8, from about 4 bytes on. A project changes such a function when
   it touches it, and measures the size before and after.
+- **`tools/lib/` in a folder for what each script serves:** `build_systems/` the build systems,
+  `arduino_cli.sh`, `cmake.sh` and `platformio.sh`, with `clang_database.py` and
+  `sketch_database.py`, which they call; `lint/` `doc_indent.py` and `cpplint_house.py`, for
+  `lint.sh`; `tidy/` `tidy_module.sh`, the module's sources in `tidy_module/`, and
+  `tidy_cache.py`, for `tidy.sh`; `stack/` `avr_stack.py` and `stack_cuts.py`, which lay in
+  `tools/` beside the scripts `make` calls, though only `stack.sh` calls them. `tools/` holds
+  what `make` calls, `common.sh` and the project's own files, as before; `tools/README.md` says
+  what each file of `lib/` is in a table of its own. The template's files move with the update;
+  a file of the project's own that names one of them by its old path names the new one.
 
 ## v0.20.0
 

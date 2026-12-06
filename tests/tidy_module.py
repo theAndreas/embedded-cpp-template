@@ -2,7 +2,7 @@
 #
 # Copyright 2026 Andreas Burnickl
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Checks the template's clang-tidy module, tools/lib/tidy_module/, against tests/tidy_module/.
+"""Checks the template's clang-tidy module, tools/lib/tidy/tidy_module/, against tests/tidy_module/.
 
 Each file there marks the lines a check reports with a comment `house: <how>`; how is `fix`
 for a report with a fix-it, or a word that the message contains for one without. Every other
@@ -13,7 +13,7 @@ is a folder of system headers to them, as avr-libc's are to a project.
 Usage:
   tests/tidy_module.py
 
-The module is built by template/tools/lib/tidy_module.sh into build/tidy-module, against the
+The module is built by template/tools/lib/tidy/tidy_module.sh into build/tidy-module, against the
 headers that script finds: in the dev container, or in LLVM_INCLUDE_DIR.
 """
 
@@ -40,7 +40,7 @@ def build_module() -> Path:
     """Builds the module; the script says on stderr why, if it cannot."""
     result = subprocess.run(
         [
-            str(TEMPLATE / "tools" / "lib" / "tidy_module.sh"),
+            str(TEMPLATE / "tools" / "lib" / "tidy" / "tidy_module.sh"),
             str(ROOT / "build" / "tidy-module"),
         ],
         stdout=subprocess.PIPE,

@@ -2,7 +2,7 @@
 #
 # Copyright 2026 Andreas Burnickl
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Checks template/tools/avr_stack.py on calls through a pointer, against the cases below.
+"""Checks template/tools/lib/stack/avr_stack.py on calls through a pointer, against the cases below.
 
 Each case is a program of one file, built for an ATmega328P by avr-gcc from apt, as
 cmake/toolchains/avr-gcc.cmake builds one: with the call graphs and, unless the case says not,
@@ -21,7 +21,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "template" / "tools" / "avr_stack.py"
+SCRIPT = ROOT / "template" / "tools" / "lib" / "stack" / "avr_stack.py"
 MCU = "atmega328p"
 
 # main() calls one of two operations through a table; Deep() has the larger frame, so the
