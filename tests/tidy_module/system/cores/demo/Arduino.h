@@ -23,6 +23,10 @@ typedef unsigned int word;
 void digitalWrite(uint8_t pin, uint8_t value);
 }
 
+// Declared and never defined, as the cores' __FlashStringHelper, the type F()
+// gives: a file names it only through a pointer.
+class FlashText;
+
 template <typename Value>
 struct CoreBox {
   Value value;
