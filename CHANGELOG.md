@@ -3,6 +3,33 @@
 What changed in each version of the template, and what a project has to do when `copier update`
 brings it.
 
+## Unreleased
+
+The examples of an Arduino library are compiled with the warnings of the host build. A minor
+version: a project meets findings in its own files on the update, as the board's compiler sees
+more than the host's, and fixes them before it commits the update.
+
+- **`make examples` warns of a conversion, for every board:** arduino-cli compiled the examples
+  with `--warnings all` alone, which is `-Wall -Wextra`, while the host build, CMake for a firmware
+  and PlatformIO had `-Wconversion -Wsign-conversion -Wshadow` as well. The board's compiler sees
+  what the host's lets pass: avr-gcc 7.3 warns of a sum or a product of two `uint8_t` handed back as
+  a `uint8_t`, which GCC 15 and clang take; and on a 32-bit board, where `uint_fast8_t` is 32 bits
+  wide, of a fast value that CodingStyle T-1 asks to cast back to its exact width, which no build
+  of the AVR can show. `tools/lib/build_systems/arduino_cli.sh` passes the three to every C++ file,
+  before a variant's own flags, which may turn one off again, and fails, as PlatformIO's build
+  does, only on a warning in a file of the project's own, or on one with no file, as of an option.
+  Every library outside the repository is left out with the core: one that comes with it, as SPI,
+  which warns as well, and one installed beside it, as a library a project depends on, whose
+  warnings failed `make examples` before and no longer do. `tests/check.sh` gives the demo a
+  source that hands a product of two bytes back as one, which `make examples` has to report, and
+  an example that includes SPI, which it has to pass. In MaxMatrix one example on the Uno showed
+  17 such warnings in four files of its library.
+- **A checkout reached through a symbolic link keeps its warnings:** the builds of arduino-cli and
+  PlatformIO read a warning as the project's own by its real path, but compared it with the path
+  of the repository as `make` was started in it, so that behind a link every warning of the
+  project's own was left out. Both now compare real paths, in `own_warnings()` of
+  `tools/common.sh`, which the two share.
+
 ## v0.21.0
 
 Coding agents and gh out of the dev container, new rules of CodingStyle and `tools/lib/` in a
