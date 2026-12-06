@@ -59,6 +59,10 @@ make tests     # GoogleTest on the host
   library where every target has it, then the library like it that the project uses, as the
   ETL or Utl (M-3). Only what none has is written, once and for reuse, in a module folder of its
   own with its test; say in your answer what you wrote and why nothing existing would do.
+{%- if kind == 'library' %}
+- **No new dependency without its reason**: every user of the library has to install it too. A
+  library is taken only where much of it is used, and the README says why (M-3).
+{%- endif %}
 - **No heap, no exceptions, no RTTI**: no `new`, `malloc`, `throw`, `try`, `dynamic_cast`,
   `typeid` (M-1, M-2).
 - **No blocking and no `float` without its reason**: no busy wait in the library, no `double`
@@ -68,6 +72,10 @@ make tests     # GoogleTest on the host
   seen its declaration{% if arduino %}; `test/mock/` shows what the tests can call{% endif %}.
 - **No code for later**: no unused parameter, function, overload or option "in case", no
   `TODO`, no commented-out code.
+{%- if kind == 'library' %} The public API counts as used where {{ user }} or another library
+  has a use for it, though nothing in this repository calls it: what the rule forbids is what no
+  use case asks for, an option, an overload or a parameter added in case.
+{%- endif %}
 - **No comment that repeats the code.** A comment says why, Documentation.md says how.
 - **No test weakened to pass**: a failing test is fixed in the code, unless the test is wrong,
   and then you say why in your answer.
