@@ -5,10 +5,11 @@ brings it.
 
 ## Unreleased
 
-`house-unused-core-include` reports an include of the core's header that a file does not use. A
-minor version: a project meets a finding where a file includes `Arduino.h` or `<avr/io.h>` and
-names nothing of the core, its variant or the part's registers, and removes the include, as the
-fix-it does; any other has nothing to do.
+`house-unused-core-include` reports an include of the core's header that a file does not use,
+and `house-no-friend` takes the bare name of a class's CRTP base. A minor version: a project meets
+a finding where a file includes `Arduino.h` or `<avr/io.h>` and names nothing of the core, its
+variant or the part's registers, and removes the include, as the fix-it does; one that wrote a
+`using` alias only for `house-no-friend` may drop it; any other has nothing to do.
 
 - **An unused include of the core's header, checked (CodingStyle F-5):** `misc-include-cleaner`
   leaves out every header its option `IgnoreHeaders` lists, the core's, the variants' and
@@ -28,6 +29,14 @@ fix-it does; any other has nothing to do.
   and the host's database failed on every header that names what the mock lacks.
   `tests/tidy_module/unused_core_include/` holds its cases, one file each, and `tests/check.sh`
   gives the demo a header that includes the core and names nothing of it. ROADMAP C-19.
+- **A CRTP base befriended by its bare name passes:** CodingStyle C-12 lets a class befriend its
+  own CRTP base, and the check took it written with its arguments or through an alias, but not by
+  the bare name of the base's template, `friend class Overlay;`. The base's injected name, which
+  the class inherits, makes that the very specialization the class derives from, so it is the
+  same friend; the check now compares it with the class's direct bases. Wordclock met it in 19
+  classes, its command parsers and overlays. A bare name whose base is another class's, or a base
+  of a base, is still reported. A variadic base, whose arguments hold the class in a parameter
+  pack, passes by either spelling.
 
 ## v0.23.0
 
