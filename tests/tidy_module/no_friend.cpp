@@ -107,6 +107,15 @@ class Inches : public Scaled<Inches> {
   int Value() const { return 4; }
 };
 
+// By the bare name of a variadic base's template: the class is an element of
+// the base's argument pack.
+template <typename... Parts>
+class Mixed {};
+
+class Tons : public Mixed<Tons> {
+  friend class Mixed;
+};
+
 int Total() {
   return Meters{}.Twice() + Length<int>{}.Twice() + Width<int>{}.Twice() +
          Inches{}.Twice();
@@ -124,6 +133,14 @@ class Yards {
 // By the bare name, the inherited injected name is the base it names, which
 // here is another class's.
 class Miles : public Scaled<Meters> {
+  friend class Scaled;  // house: friend
+};
+
+// By the bare name, a CRTP base of the class that is no direct base: it is
+// a base of the base.
+class Kilo;
+class Gram : public Scaled<Kilo> {};
+class Kilo : public Gram {
   friend class Scaled;  // house: friend
 };
 

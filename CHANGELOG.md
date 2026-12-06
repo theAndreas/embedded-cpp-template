@@ -13,8 +13,9 @@ nothing to do, and one that wrote a `using` alias only for the check may drop it
   the bare name of the base's template, `friend class Overlay;`. The base's injected name, which
   the class inherits, makes that the very specialization the class derives from, so it is the
   same friend; the check now compares it with the class's direct bases. Wordclock met it in 19
-  classes, its command parsers and overlays. A bare name whose base is another class's is still
-  reported.
+  classes, its command parsers and overlays. A bare name whose base is another class's, or a base
+  of a base, is still reported. A variadic base, whose arguments hold the class in a parameter
+  pack, passes by either spelling.
 
 ## v0.23.0
 

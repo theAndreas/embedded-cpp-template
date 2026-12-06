@@ -59,6 +59,22 @@ clang::Decl const* TemplateOf(clang::QualType type) {
   return pattern == nullptr ? nullptr : pattern->getCanonicalDecl();
 }
 
+// Whether `self` is among `arguments`, or among the elements of a parameter
+// pack in them, as a variadic base's converted arguments hold the class.
+bool NamesClass(llvm::ArrayRef<clang::TemplateArgument> arguments,
+                clang::CXXRecordDecl const& self) {
+  bool names_self{false};
+  for (clang::TemplateArgument const& argument : arguments) {
+    if (argument.getKind() == clang::TemplateArgument::Pack) {
+      names_self = names_self || NamesClass(argument.pack_elements(), self);
+    } else if (argument.getKind() == clang::TemplateArgument::Type) {
+      names_self = names_self ||
+                   ClassOf(argument.getAsType()) == self.getCanonicalDecl();
+    }
+  }
+  return names_self;
+}
+
 // Whether `type` is one of the direct bases of `self`, the very
 // specialization, with `self` among its template arguments: the friend names
 // the base by the bare name of its template, `friend class Scaled;`, which the
@@ -77,14 +93,8 @@ bool IsOwnCrtpBaseByName(clang::QualType type,
     is_a_base = is_a_base ||
                 base.getType().getCanonicalType() == type.getCanonicalType();
   }
-  bool names_self{false};
-  for (clang::TemplateArgument const& argument :
-       specialization->getTemplateArgs().asArray()) {
-    bool const is_type{argument.getKind() == clang::TemplateArgument::Type};
-    names_self = names_self || (is_type && ClassOf(argument.getAsType()) ==
-                                               self.getCanonicalDecl());
-  }
-  return is_a_base && names_self;
+  return is_a_base &&
+         NamesClass(specialization->getTemplateArgs().asArray(), self);
 }
 
 // Whether `friend_decl` names the class's own CRTP base: a specialization of
@@ -108,15 +118,10 @@ bool IsOwnCrtpBase(clang::FriendDecl const& friend_decl) {
   for (clang::CXXBaseSpecifier const& base : self->bases()) {
     is_a_base = is_a_base || TemplateOf(base.getType()) == base_template;
   }
-  bool names_self{false};
-  for (clang::TemplateArgument const& argument :
-       friend_type->getAs<clang::TemplateSpecializationType>()
-           ->template_arguments()) {
-    bool const is_type{argument.getKind() == clang::TemplateArgument::Type};
-    names_self = names_self || (is_type && ClassOf(argument.getAsType()) ==
-                                               self->getCanonicalDecl());
-  }
-  return is_a_base && names_self;
+  return is_a_base &&
+         NamesClass(friend_type->getAs<clang::TemplateSpecializationType>()
+                        ->template_arguments(),
+                    *self);
 }
 
 }  // namespace
