@@ -129,8 +129,9 @@ arduino-lint: ## The rules of the Arduino Library Manager
 ## Housekeeping
 
 # A change adds its entry to changelog.d/ rather than to CHANGELOG.md, so that two pull requests do
-# not write the same lines; tools/changelog.py says how an entry is written. It prints the version,
-# for the tag.
+# not write the same lines; tools/changelog.py says how an entry is written. The version goes into
+# library.properties, library.json and project() of CMakeLists.txt as well, where there are, which
+# release.yml compares with the tag; it is printed, for the tag: commit, then `git tag -a`.
 changelog: ## The entries of changelog.d/ into CHANGELOG.md, for a release; VERSION=x.y.z to name it
 	python3 tools/changelog.py release $(VERSION)
 

@@ -32,7 +32,10 @@ and join what they say twice.
                        version is the one given, above the last one of CHANGELOG.md and
                        written with its v or without as that one is, with a v where it is the
                        first; or the last one raised by the greatest kind of the entries.
-                       Prints the version, for its tag.
+                       Writes the version into each file that names the project's, as the
+                       release workflow compares them with the tag: library.properties,
+                       library.json and project() of CMakeLists.txt, where there are. Prints
+                       the version, for its tag.
 
 --root names the repository, the folder above tools/ by default.
 
@@ -42,6 +45,7 @@ Usage:
 """
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -50,6 +54,31 @@ KINDS = ('patch', 'minor', 'major')
 HEADER = '# Changes\n'
 VERSION = re.compile(r'^## (v?)(\d+)\.(\d+)\.(\d+)\b', re.MULTILINE)
 ITEM = re.compile(r'^[-*] ')
+# Where a file names the project's version, as .github/workflows/release.yml reads it, and
+# whether it has to: library.properties and library.json always, project() of CMakeLists.txt
+# where it says VERSION, which a library of CMake alone and a firmware do and release.yml asks
+# where there is no library.properties.
+VERSION_FILES = (
+    ('library.properties', re.compile(r'^(version=)[^\n]*', re.MULTILINE)),
+    ('library.json', re.compile(r'^(\s*"version"\s*:\s*")[^"]*', re.MULTILINE)),
+    # On one line, as release.yml reads it with sed: a project() over several lines is refused
+    # rather than written where release.yml would not find it.
+    ('CMakeLists.txt', re.compile(r'^(project\([^)\n]*? VERSION )[0-9.]+', re.MULTILINE)),
+)
+
+
+def is_version(name: str, text: str, new: str, number: str) -> bool:
+    """Whether new is text with number as the project's version and nothing else changed: in
+    library.json the key of the top level, not the version of a dependency, which a line may
+    name before it."""
+    if name != 'library.json':
+        return True
+    try:
+        wanted = json.loads(text)
+        wanted['version'] = number
+        return json.loads(new) == wanted
+    except (ValueError, TypeError):
+        return False
 
 
 class Entry:
@@ -144,6 +173,28 @@ def insert(changelog: str, text: str) -> str:
     return changelog.rstrip('\n') + '\n\n' + text
 
 
+def versioned(root: Path, number: str) -> dict[Path, str]:
+    """Each file that names the project's version, with number in its place."""
+    texts = {}
+    for name, pattern in VERSION_FILES:
+        path = root / name
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding='utf-8')
+        except UnicodeDecodeError as error:
+            raise ValueError(f'{path} is not UTF-8') from error
+        written = (text[:match.start()] + match.group(1) + number + text[match.end():]
+                   for match in pattern.finditer(text))
+        new = next((new for new in written if is_version(name, text, new, number)), None)
+        optional = name == 'CMakeLists.txt' and (root / 'library.properties').is_file()
+        if new is None and not optional:
+            raise ValueError(f'{path} names no version to write {number} into')
+        if new is not None:
+            texts[path] = new
+    return texts
+
+
 def release(root: Path, version: str | None) -> int:
     if check(root):
         return 1
@@ -178,6 +229,13 @@ def release(root: Path, version: str | None) -> int:
         # The tag is the version, and the release workflow runs on a tag v*: the first version
         # has its v, the others take the last one's.
         version = (last[0] if last else 'v') + '.'.join(given.groups())
+    try:
+        texts = versioned(root, version.removeprefix('v'))
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+    for versioned_path, text in texts.items():
+        versioned_path.write_text(text, encoding='utf-8')
     path.write_text(insert(changelog, section(version, gathered)), encoding='utf-8')
     for entry in gathered:
         entry.path.unlink()
