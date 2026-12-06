@@ -29,7 +29,20 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template"
 CASES = ROOT / "tests" / "tidy_module"
 STANDARD = "-std=c++11"
-SYSTEM = ["-isystem", str(CASES / "system")]
+SYSTEM = [
+    "-isystem",
+    str(CASES / "system"),
+    "-isystem",
+    str(CASES / "system" / "cores" / "demo"),
+    "-isystem",
+    str(CASES / "system" / "variants" / "demo"),
+]
+# What house-unused-core-include takes for the core, from misc-include-cleaner's option, as a
+# project's .clang-tidy sets it; that check itself is not run.
+CONFIG = (
+    "{Checks: '-*,house-*', CheckOptions: {misc-include-cleaner.IgnoreHeaders: "
+    "'.*/cores/[^/]+/.*;.*/variants/.*;.*/avr/io[^/]*\\.h'}}"
+)
 MARK = re.compile(r"//\s*house:\s*(\w+)")
 REPORT = re.compile(
     r"^(?P<file>[^:\s]+):(?P<line>\d+):\d+: warning: (?P<message>.*) \[house-[\w-]+\]$"
@@ -63,7 +76,7 @@ def clang_tidy(module: Path, source: Path, *extra: str) -> dict[int, str]:
             str(TEMPLATE),
             "clang-tidy",
             f"--load={module}",
-            "--config={Checks: '-*,house-*'}",
+            f"--config={CONFIG}",
             "--quiet",
             *extra,
             str(source),
@@ -86,6 +99,11 @@ def clang_tidy(module: Path, source: Path, *extra: str) -> dict[int, str]:
     return reports
 
 
+def cases() -> list[Path]:
+    """The files of the cases; a check that decides for a whole file has a folder of its own."""
+    return sorted(CASES.rglob("*.cpp"))
+
+
 def marks(source: Path) -> dict[int, str]:
     found = {}
     for number, line in enumerate(source.read_text().splitlines(), start=1):
@@ -102,7 +120,7 @@ def compare(
     for line in sorted(expected.keys() | reports.keys()):
         how = expected.get(line)
         message = reports.get(line)
-        where = f"{source.name}:{line}"
+        where = f"{source.relative_to(CASES)}:{line}"
         if how is None:
             errors.append(f"{where}: reported, but not marked: {message}")
         elif message is None:
@@ -148,7 +166,7 @@ def main() -> int:
     module = build_module()
     errors = []
     with tempfile.TemporaryDirectory() as work:
-        for source in sorted(CASES.glob("*.cpp")):
+        for source in cases():
             expected = marks(source)
             errors += compare(source, expected, clang_tidy(module, source))
             errors += check_fixed(module, source, expected, Path(work))
@@ -157,7 +175,7 @@ def main() -> int:
     if errors:
         return 1
     print(
-        f"tidy_module: all cases pass ({', '.join(p.name for p in sorted(CASES.glob('*.cpp')))})"
+        f"tidy_module: all cases pass ({', '.join(str(p.relative_to(CASES)) for p in cases())})"
     )
     return 0
 
