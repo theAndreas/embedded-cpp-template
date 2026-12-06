@@ -45,6 +45,7 @@ Usage:
 """
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -60,8 +61,24 @@ ITEM = re.compile(r'^[-*] ')
 VERSION_FILES = (
     ('library.properties', re.compile(r'^(version=)[^\n]*', re.MULTILINE)),
     ('library.json', re.compile(r'^(\s*"version"\s*:\s*")[^"]*', re.MULTILINE)),
-    ('CMakeLists.txt', re.compile(r'^(project\([^)]*? VERSION )[0-9.]+', re.MULTILINE)),
+    # On one line, as release.yml reads it with sed: a project() over several lines is refused
+    # rather than written where release.yml would not find it.
+    ('CMakeLists.txt', re.compile(r'^(project\([^)\n]*? VERSION )[0-9.]+', re.MULTILINE)),
 )
+
+
+def is_version(name: str, text: str, new: str, number: str) -> bool:
+    """Whether new is text with number as the project's version and nothing else changed: in
+    library.json the key of the top level, not the version of a dependency, which a line may
+    name before it."""
+    if name != 'library.json':
+        return True
+    try:
+        wanted = json.loads(text)
+        wanted['version'] = number
+        return json.loads(new) == wanted
+    except (ValueError, TypeError):
+        return False
 
 
 class Entry:
@@ -167,11 +184,14 @@ def versioned(root: Path, number: str) -> dict[Path, str]:
             text = path.read_text(encoding='utf-8')
         except UnicodeDecodeError as error:
             raise ValueError(f'{path} is not UTF-8') from error
-        new, count = pattern.subn(lambda match: match.group(1) + number, text, count=1)
+        written = (text[:match.start()] + match.group(1) + number + text[match.end():]
+                   for match in pattern.finditer(text))
+        new = next((new for new in written if is_version(name, text, new, number)), None)
         optional = name == 'CMakeLists.txt' and (root / 'library.properties').is_file()
-        if not count and not optional:
+        if new is None and not optional:
             raise ValueError(f'{path} names no version to write {number} into')
-        texts[path] = new
+        if new is not None:
+            texts[path] = new
     return texts
 
 

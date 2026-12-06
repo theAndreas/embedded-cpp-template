@@ -15,7 +15,9 @@ nothing, an entry is wrong, changelog.d/ holds what is no file *.md, the version
 is none, or is not above the last one of CHANGELOG.md, or CHANGELOG.md is not UTF-8, without
 touching a file. And it writes the version, without its v, into library.properties, library.json
 and project() of CMakeLists.txt, where there are, the last only where it says VERSION if there is
-a library.properties; where a file that has to name the version names none, it refuses. The
+a library.properties, and of library.json the version of the top level, not a dependency's before
+it; where a file that has to name the version names none, as a project() over several lines,
+which release.yml does not read, it refuses. The
 template's own changelog.d/ passes check as well.
 
 Usage:
@@ -190,6 +192,9 @@ Third lead.
 PROPERTIES = "name=Demo\nversion=0.1.0\nauthor=Someone\n"
 LIBRARY_JSON = ('{\n  "name": "Demo",\n  "version": "0.1.0",\n'
                 '  "dependencies": {"x": {"version": "1.0.0"}}\n}\n')
+LIBRARY_JSON_DEPENDENCY_FIRST = ('{\n  "name": "Demo",\n  "dependencies": [\n    {\n'
+                                 '      "name": "Dep",\n      "version": "^1.0.0"\n    }\n  ],\n'
+                                 '  "version": "0.1.0"\n}\n')
 CMAKE = "cmake_minimum_required(VERSION 3.25)\nproject(Demo VERSION 0.1.0 LANGUAGES CXX)\n"
 CMAKE_WITHOUT = "cmake_minimum_required(VERSION 3.25)\nproject(Demo LANGUAGES CXX)\n"
 
@@ -203,6 +208,11 @@ def version_cases(work: Path) -> list[str]:
         "an Arduino library whose project() has no VERSION": {
             "library.properties": PROPERTIES, "CMakeLists.txt": CMAKE_WITHOUT},
         "a library of CMake alone": {"CMakeLists.txt": CMAKE},
+        "a library.json with a dependency's version before its own": {
+            "library.properties": PROPERTIES, "library.json": LIBRARY_JSON_DEPENDENCY_FIRST},
+        "a library.json with a dependency's version before its own, which is the release's": {
+            "library.properties": PROPERTIES,
+            "library.json": LIBRARY_JSON_DEPENDENCY_FIRST.replace("0.1.0", "1.3.0")},
     }
     for case, project in written.items():
         root = repository(work, f"version_{len(errors)}_{case.replace(' ', '_')}",
@@ -223,6 +233,12 @@ def version_cases(work: Path) -> list[str]:
         "a library.json without version": {"library.properties": PROPERTIES,
                                            "library.json": '{"name": "Demo"}\n'},
         "a project() without VERSION and no library.properties": {"CMakeLists.txt": CMAKE_WITHOUT},
+        "a project() over several lines": {
+            "CMakeLists.txt": "project(Demo\n  VERSION 0.1.0\n  LANGUAGES CXX)\n"},
+        "a library.json that is no JSON": {"library.properties": PROPERTIES,
+                                           "library.json": '"version": "0.1.0",\n'},
+        "a library.json that is a list": {"library.properties": PROPERTIES,
+                                          "library.json": '[\n  "version": "0.1.0"\n]\n'},
     }
     for case, project in refused.items():
         root = repository(work, f"version_refused_{len(errors)}_{case.replace(' ', '_')}",

@@ -602,6 +602,9 @@ main() {
     elif ! grep -Fq "${version_line}" "${version_file}"; then
       err "make changelog VERSION=v0.2.0 did not write ${version_line} into ${version_file}."
       failed+=("changelog")
+    elif [[ -f library.json ]] && ! grep -Fq '"version": "0.2.0"' library.json; then
+      err "make changelog VERSION=v0.2.0 did not write the version into library.json."
+      failed+=("changelog")
     fi
     rm -rf changelog.d
     local versioned
