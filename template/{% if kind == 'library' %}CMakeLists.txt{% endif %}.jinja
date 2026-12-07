@@ -4,12 +4,14 @@
 {%- if arduino %}
 # The tests on the host: the library against a mock of the Arduino core, on GoogleTest. The
 # library is built as gnu++11, as avr-gcc builds it for Arduino; only the tests are C++17,
-# which GoogleTest needs. The warnings and the presets' instrumentation come from
+# which GoogleTest needs. The presets cxx20 and clang-cxx20 build both as C++20, as a user's
+# newer toolchain may build the library. The warnings and the presets' instrumentation come from
 # cmake/checks.cmake.
 {%- else %}
 # The tests on the host, on GoogleTest, and the library and its examples for a target. The
 # library is built as gnu++11, as avr-gcc builds it; only the tests are C++17, which GoogleTest
-# needs. The warnings and the presets' instrumentation come from cmake/checks.cmake.
+# needs. The presets cxx20 and clang-cxx20 build both as C++20, as a user's newer toolchain may
+# build the library. The warnings and the presets' instrumentation come from cmake/checks.cmake.
 #
 # A build for a target is one with a toolchain file, as tools/ configure it for a target of
 # tools/project.sh with BUILD_SYSTEM=cmake: every example of examples/<Name>/<Name>.cpp becomes
@@ -33,6 +35,20 @@ enable_testing()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(cmake/checks.cmake)
+
+# The standards of the build on the host: the library as gnu++11, the tests as C++17, and what
+# must not compile or must warn in both; or, under the presets cxx20 and clang-cxx20, all of it
+# as C++20, which removes and changes what C++17 still allows, as an increment of a volatile
+# or a reversed operator==. A build for a target keeps its gnu++11.
+if({{ macro_prefix }}_CXX20)
+  set(library_standard gnu++20)
+  set(test_standard cxx_std_20)
+  set(check_standards c++20)
+else()
+  set(library_standard gnu++11)
+  set(test_standard cxx_std_17)
+  set(check_standards gnu++11 c++17)
+endif()
 
 # Recursive, as a module has a folder of its own (docs/CodingStyle.md F-12). A test is named as
 # the class it tests and Test, or a family of functions and _test (Testing.md TS-5); the mock
@@ -84,7 +100,7 @@ function(add_variant name)
   add_library({{ namespace }}_${name} STATIC ${library_sources} test/mock/Arduino.cpp)
   target_include_directories({{ namespace }}_${name} PUBLIC src test/mock)
   target_compile_definitions({{ namespace }}_${name} PUBLIC ${defines})
-  target_compile_options({{ namespace }}_${name} PRIVATE -std=gnu++11 ${CHECK_WARNINGS}
+  target_compile_options({{ namespace }}_${name} PRIVATE -std=${library_standard} ${CHECK_WARNINGS}
                                                   ${CHECK_INSTRUMENT})
   target_link_options({{ namespace }}_${name} PUBLIC ${CHECK_INSTRUMENT})
 {%- else %}
@@ -92,8 +108,8 @@ function(add_variant name)
   # has is then compiled in the tests alone.
   if(library_sources)
     add_library({{ namespace }}_${name} STATIC ${library_sources})
-    target_compile_options({{ namespace }}_${name} PRIVATE -std=gnu++11 ${CHECK_WARNINGS}
-                                                    ${CHECK_INSTRUMENT})
+    target_compile_options({{ namespace }}_${name} PRIVATE -std=${library_standard}
+                                                    ${CHECK_WARNINGS} ${CHECK_INSTRUMENT})
     set(scope PUBLIC)
   else()
     add_library({{ namespace }}_${name} INTERFACE)
@@ -105,7 +121,7 @@ function(add_variant name)
 {%- endif %}
 
   add_executable({{ namespace }}_test_${name} ${test_sources})
-  target_compile_features({{ namespace }}_test_${name} PRIVATE cxx_std_17)
+  target_compile_features({{ namespace }}_test_${name} PRIVATE ${test_standard})
   # The root, so that a test includes its helpers as "test/...", as Google wants an include
   # to name the directory.
   target_include_directories({{ namespace }}_test_${name} PRIVATE ${CMAKE_SOURCE_DIR})
@@ -122,14 +138,14 @@ add_variant(default)
 # turns {{ macro_prefix }}_FUZZ on.
 add_fuzzers(DIRECTORY ${CMAKE_SOURCE_DIR}/test/fuzz LIBRARY {{ namespace }}_default)
 
-# Both in gnu++11, as a sketch is built, and in C++17, as the tests are.
-add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS gnu++11 c++17
+# In gnu++11, as a sketch is built, and in C++17, as the tests are; or in C++20 alone.
+add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS ${check_standards}
 {%- if arduino %}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock)
 {%- else %}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src)
 {%- endif %}
-add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS gnu++11 c++17
+add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS ${check_standards}
 {%- if arduino %}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/test/mock)
 {%- else %}

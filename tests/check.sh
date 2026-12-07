@@ -35,8 +35,8 @@ set -euo pipefail
 
 TEMPLATE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly TEMPLATE_DIR
-readonly ALL_CHECKS=(lint arduino-lint tests clang sanitize coverage tidy cppcheck headers docs
-  examples sizes self-check stack fuzz)
+readonly ALL_CHECKS=(lint arduino-lint tests clang cxx20 sanitize coverage tidy cppcheck headers
+  docs examples sizes self-check stack fuzz)
 # copier from PyPI through uvx, at a fixed version, like the tools of a project.
 readonly COPIER="copier==9.19.1"
 # Global, as the trap that removes it runs after main() has returned.
@@ -298,6 +298,41 @@ readonly NARROWING_SOURCE='// Copyright 2026 Andreas Burnickl
 uint8_t DemoProduct(uint8_t first, uint8_t second) { return first * second; }'
 # The finding make examples has to print for it.
 readonly NARROWING_FINDING='narrowing\.cpp:[0-9]+:[0-9]+: warning: conversion'
+# A source and a test that are clean in C++11 and C++17 and warn in C++20, which deprecates an
+# increment of a volatile (a compound assignment no longer: C++23 took that back, and GCC and
+# clang apply it to C++20 as well): make tests has to pass each, and both presets of make cxx20
+# to fail on it, so that the build of C++20 is one, by each compiler, of the code and the tests.
+readonly VOLATILE_SOURCE='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <stdint.h>
+
+namespace demo {
+
+volatile uint32_t ticks{0u};
+
+void CountTick() { ++ticks; }
+
+}  // namespace demo'
+readonly VOLATILE_TEST='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <gtest/gtest.h>
+#include <stdint.h>
+
+namespace {
+
+volatile uint32_t ticks{0u};
+
+TEST(VolatileCount, CountsATick) {
+  ++ticks;
+  uint32_t const count{ticks};
+  EXPECT_EQ(1u, count);
+}
+
+}  // namespace'
+# The finding each preset of make cxx20 has to print for them, after the file's name.
+readonly VOLATILE_FINDING=':[0-9:]+ (warning|error): .*volatile.* deprecated'
 # An example that includes SPI, a library that comes with the core and warns under -Wconversion
 # itself: make examples has to leave its warnings out, as those of the core.
 readonly SPI_EXAMPLE='// Copyright 2026 Andreas Burnickl
@@ -643,6 +678,37 @@ main() {
       failed+=("examples-conversion")
     fi
     rm src/narrowing.cpp
+  fi
+  if [[ " ${checks[*]} " =~ \ cxx20\  ]]; then
+    local output file name preset
+    for file in src/demo/volatile_count.cpp test/demo/volatile_count_test.cpp; do
+      echo "=== cxx20, an increment of a volatile in ${file}, which C++20 deprecates"
+      mkdir -p "$(dirname "${file}")"
+      if [[ "${file}" == test/* ]]; then
+        echo "${VOLATILE_TEST}" > "${file}"
+      else
+        echo "${VOLATILE_SOURCE}" > "${file}"
+      fi
+      name="$(basename "${file}")"
+      if ! output="$(run_check tests 2>&1)"; then
+        err "${output}"
+        err "make tests failed on ${file}, which C++11 and C++17 allow."
+        failed+=("cxx20-volatile")
+      else
+        for preset in ci-cxx20 ci-clang-cxx20; do
+          if output="$(cmake --workflow --preset "${preset}" 2>&1)"; then
+            err "The preset ${preset} passed ${file}, whose ++ of a volatile C++20 deprecates."
+            failed+=("cxx20-volatile")
+          elif ! grep -Eq "${name//./\\.}${VOLATILE_FINDING}" <<< "${output}"; then
+            err "${output}"
+            err "The preset ${preset} failed, but not on the volatile of ${file}."
+            failed+=("cxx20-volatile")
+          fi
+        done
+      fi
+      rm "${file}"
+      rmdir --ignore-fail-on-non-empty "$(dirname "${file}")"
+    done
   fi
   if ((${#failed[@]} > 0)); then
     err "Failed: ${failed[*]}"
