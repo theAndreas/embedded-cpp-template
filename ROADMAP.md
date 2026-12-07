@@ -47,16 +47,16 @@ mechanism carries.
 | W-12 | ruff over the Python scripts, with the checks that answer "is this wrong" | done, v0.2.0 |
 | W-13 | A CLAUDE.md of the conventions every project shares, from Wordclock's and Utl's: `AGENTS.md`, `docs/CodingStyle.md` | done, v0.3.0 |
 
-### M2c - A dev container that starts in seconds
+### M2c - A dev container that starts in seconds (measured; D-1 later)
 
 A rebuild builds the whole image on the developer's machine: the base image, apt, arduino-cli,
-gh, uv, clangd. Every project builds the same image again, and every machine does.
+uv, clangd. Every project builds the same image again, and every machine does.
 
 | Id | Item | Status |
 |---|---|---|
-| D-1 | One image for every project made from the template, built by the template's CI on each tag and pushed to ghcr.io; `devcontainer.json` names it by the template's version, so a rebuild pulls it, and `copier update` moves it on | open |
-| D-2 | What differs per project stays out of the image: the Arduino core in its volume, the project's hooks in `postCreateCommand`; a site variant (the internal base image) builds on top of the shared image | open |
-| D-3 | Measure first: a rebuild now, cold and warm, and with the pulled image, so that the gain is a number | open |
+| D-1 | One image for every project made from the template, built by the template's CI on each tag and pushed to ghcr.io; `devcontainer.json` names it by the template's version, so a rebuild pulls it, and `copier update` moves it on | later: D-3 found it saves only the Dockerfile's part of a cold rebuild, 15 s on a runner, and nothing of a warm one, against a build per tag, two architectures and the site variant. Taken up where a developer's Rebuild Without Cache takes minutes more than a Rebuild Container |
+| D-2 | What differs per project stays out of the image: the Arduino core in its volume, the project's hooks in `postCreateCommand`; a site variant (the internal base image) builds on top of the shared image | later, with D-1 |
+| D-3 | Measure first: a rebuild now, cold and warm, and with the pulled image, so that the gain is a number | done, 2026-12-07, on a GitHub runner (ubuntu-24.04), with the WSL2 variant of a library made from v0.25.0: the base image pulled in 15 to 33 s; the Dockerfile above it, cold, 15 s, `apt-get install` 7.5 of them and the LLVM headers 1.9; the first start with empty volumes, `postCreateCommand` included, 17 s; Rebuild Container 3 s; Rebuild Without Cache 13 s; a start from a present image 3 s. The base image is 821 MiB packed and 2119 unpacked, what the Dockerfile adds 107 and 293: the image of D-1 would bring about as many bytes from a registry as the build fetches from apt and GitHub, and the base image stays the bulk of a cold start. Not measured: a developer's machine, where only Rebuild Without Cache against Rebuild Container would show a gain |
 
 ### M3 - The other projects (done but R-4)
 
