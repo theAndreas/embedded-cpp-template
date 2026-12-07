@@ -4,8 +4,9 @@
 # The tests on the host, on GoogleTest, and the image for a target. The code of src/ is built for
 # both: on the host into a library the tests link, for a target with platform/<PLATFORM>/ into
 # the image. gnu++17, which avr-gcc 14 knows, as a firmware is built only by compilers it names;
-# a library keeps C++11 for its users'. The warnings and the presets' instrumentation come from
-# cmake/checks.cmake.
+# a library keeps C++11 for its users'. The presets cxx20 and clang-cxx20 build the code on the
+# host and its tests as C++20, as a target's core may, as the ESP32's does. The warnings and the
+# presets' instrumentation come from cmake/checks.cmake.
 #
 # A build for a target is one with a toolchain file, as tools/ configure it for a target of
 # tools/project.sh with BUILD_SYSTEM=cmake, PLATFORM among its CMAKE_DEFINES: the image becomes
@@ -55,6 +56,16 @@ endif()
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
+# The standard of the code and its tests on the host: gnu++17, as the image is built; or, under
+# the presets cxx20 and clang-cxx20, C++20, which removes and changes what C++17 still allows, as
+# an increment of a volatile or a reversed operator==.
+if({{ macro_prefix }}_CXX20)
+  set(standard_number 20)
+else()
+  set(standard_number 17)
+endif()
+set(standard gnu++${standard_number})
+
 # A test is named as the class it tests and Test, or a family of functions and _test (Testing.md
 # TS-5); the cases of what must not compile are no tests of their own.
 file(GLOB_RECURSE test_sources CONFIGURE_DEPENDS test/*Test.cpp test/*_test.cpp)
@@ -69,7 +80,7 @@ function(add_variant name)
   # An INTERFACE library while src/ has no source, as before its first module.
   if(firmware_sources)
     add_library({{ namespace }}_${name} STATIC ${firmware_sources})
-    target_compile_options({{ namespace }}_${name} PRIVATE -std=gnu++17 ${CHECK_WARNINGS}
+    target_compile_options({{ namespace }}_${name} PRIVATE -std=${standard} ${CHECK_WARNINGS}
                                                     ${CHECK_INSTRUMENT})
     set(scope PUBLIC)
   else()
@@ -81,7 +92,7 @@ function(add_variant name)
   target_link_options({{ namespace }}_${name} ${scope} ${CHECK_INSTRUMENT})
 
   add_executable({{ namespace }}_test_${name} ${test_sources})
-  target_compile_features({{ namespace }}_test_${name} PRIVATE cxx_std_17)
+  target_compile_features({{ namespace }}_test_${name} PRIVATE cxx_std_${standard_number})
   # The root, so that a test includes its helpers as "test/...", as Google wants an include
   # to name the directory.
   target_include_directories({{ namespace }}_test_${name} PRIVATE ${CMAKE_SOURCE_DIR})
@@ -98,7 +109,7 @@ add_variant(default)
 # turns {{ macro_prefix }}_FUZZ on.
 add_fuzzers(DIRECTORY ${CMAKE_SOURCE_DIR}/test/fuzz LIBRARY {{ namespace }}_default)
 
-add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS gnu++17
+add_compile_fail_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_fail STANDARDS ${standard}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src)
-add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS gnu++17
+add_compile_warn_tests(DIRECTORY ${CMAKE_SOURCE_DIR}/test/compile_warn STANDARDS ${standard}
                        INCLUDES ${CMAKE_SOURCE_DIR}/src)
