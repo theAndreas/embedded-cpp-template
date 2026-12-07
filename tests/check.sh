@@ -590,6 +590,9 @@ main() {
     if [[ -f library.properties ]]; then
       version_file="library.properties" version_line="version=0.2.0"
     fi
+    # A header of the project's that names its version, as tools/project.mk adds one.
+    printf '#define DEMO_VERSION "0.1.0"\n' > version_header.h
+    echo 'VERSION_HEADERS += version_header.h' >> tools/project.mk
     if output="$(make changelog VERSION=v0.2.0 2>&1)"; then
       released="$(< CHANGELOG.md)"
     fi
@@ -605,10 +608,15 @@ main() {
     elif [[ -f library.json ]] && ! grep -Fq '"version": "0.2.0"' library.json; then
       err "make changelog VERSION=v0.2.0 did not write the version into library.json."
       failed+=("changelog")
+    elif ! grep -Fq '#define DEMO_VERSION "0.2.0"' version_header.h; then
+      err "make changelog VERSION=v0.2.0 did not write the version into version_header.h," \
+        "a header of VERSION_HEADERS."
+      failed+=("changelog")
     fi
-    rm -rf changelog.d
+    rm -rf changelog.d version_header.h
     local versioned
-    versioned="$(git ls-files CHANGELOG.md library.properties library.json CMakeLists.txt)"
+    versioned="$(git ls-files CHANGELOG.md library.properties library.json CMakeLists.txt \
+      tools/project.mk)"
     local versioned_files
     mapfile -t versioned_files <<< "${versioned}"
     git checkout --quiet -- "${versioned_files[@]}"

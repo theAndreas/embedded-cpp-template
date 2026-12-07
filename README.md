@@ -76,7 +76,8 @@ one. Commit before an update, review the diff after it, and run `make check`.
 `tools/project.sh` is how the template's tools learn about the project: the board, the core, the
 build variants and their flags, and hooks such as `prepare()`, which builds what compiling needs
 beyond the core. `tools/project.mk` holds the project's own targets of the Makefile; one added to
-`PROJECT_CHECKS` there is part of `make check`.
+`PROJECT_CHECKS` there is part of `make check`, and a header added to `VERSION_HEADERS` gets the
+version from `make changelog`.
 
 The template's Dependabot keeps its actions and `uv.lock` current; a project gets those updates
 with `copier update`, not with a Dependabot of its own, so that the two never conflict.

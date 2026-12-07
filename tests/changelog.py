@@ -17,8 +17,11 @@ touching a file. And it writes the version, without its v, into library.properti
 and project() of CMakeLists.txt, where there are, the last only where it says VERSION if there is
 a library.properties, and of library.json the version of the top level, not a dependency's before
 it; where a file that has to name the version names none, as a project() over several lines,
-which release.yml does not read, it refuses. The
-template's own changelog.d/ passes check as well.
+which release.yml does not read, it refuses. A header given with --header gets the version in
+its one macro <NAME>_VERSION, however its define is spaced, its line endings kept; one that does
+not exist, is a folder, is not in UTF-8, or defines no such macro as a string or more than one, is
+refused, and a good one given beside it is not written either. The template's own
+changelog.d/ passes check as well.
 
 Usage:
   tests/changelog.py
@@ -63,8 +66,9 @@ def repository(work: Path, name: str, entries: dict[str, str], changelog: str | 
     return root
 
 
-def files(root: Path) -> dict[str, str]:
-    return {str(p.relative_to(root)): p.read_text() for p in sorted(root.rglob("*")) if p.is_file()}
+def files(root: Path) -> dict[str, bytes]:
+    return {str(p.relative_to(root)): p.read_bytes()
+            for p in sorted(root.rglob("*")) if p.is_file()}
 
 
 def expect(errors: list[str], case: str, result: subprocess.CompletedProcess, status: int) -> None:
@@ -134,7 +138,7 @@ Third lead.
   continued.
 
 ## v1.2.3""")
-    if files(root) != {"CHANGELOG.md": wanted}:
+    if files(root) != {"CHANGELOG.md": wanted.encode()}:
         errors.append(f"release: left {files(root)}, not CHANGELOG.md alone as wanted")
 
     kinds = {"major": "2.0.0", "patch": "1.2.4"}
@@ -252,9 +256,77 @@ def version_cases(work: Path) -> list[str]:
     return errors
 
 
+HEADER = '#ifndef DEMO_VERSION\n#define DEMO_VERSION "0.1.0"\n#endif\n'
+
+
+def header_cases(work: Path) -> list[str]:
+    """The version written into the headers given, or no file touched."""
+    errors = []
+    written = {
+        "a header": HEADER,
+        "a header whose define is indented":
+            '#ifndef DEMO_VERSION\n#  define DEMO_VERSION  "0.1.0"\n#endif\n',
+        "a header that names other macros": '#define DEMO_NAME "demo"\n' + HEADER,
+        "a header with Windows line endings": HEADER.replace("\n", "\r\n"),
+    }
+    for case, header in written.items():
+        root = repository(work, f"header_{case.replace(' ', '_')}", {"x.md": "minor\n\n- X.\n"},
+                          CHANGELOG)
+        (root / "CMakeLists.txt").write_text(CMAKE)
+        (root / "src").mkdir()
+        (root / "src" / "Version.h").write_bytes(header.encode())
+        expect(errors, f"release of {case}", run(root, "release", "--header", "src/Version.h"), 0)
+        wanted = header.replace('"0.1.0"', '"1.3.0"').encode()
+        if (root / "src" / "Version.h").read_bytes() != wanted:
+            errors.append(f"release of {case}: wrote {(root / 'src' / 'Version.h').read_bytes()!r}")
+        if "VERSION 1.3.0" not in (root / "CMakeLists.txt").read_text():
+            errors.append(f"release of {case}: left project() at its version")
+
+    refused = {
+        "a header that does not exist": None,
+        "a folder named as a header": "folder",
+        "a header without the macro": "#define DEMO_NAME \"demo\"\n",
+        "a header whose macro is no string": "#define DEMO_VERSION 1\n",
+        "a header with two macros": HEADER + '#define OTHER_VERSION "2.0.0"\n',
+        "a header not in UTF-8": b"#define DEMO_VERSION \"\xff\"\n",
+    }
+    for case, header in refused.items():
+        root = repository(work, f"header_refused_{case.replace(' ', '_')}",
+                          {"x.md": "minor\n\n- X.\n"}, CHANGELOG)
+        (root / "CMakeLists.txt").write_text(CMAKE)
+        (root / "src").mkdir()
+        if header == "folder":
+            (root / "src" / "Version.h").mkdir()
+        elif isinstance(header, bytes):
+            (root / "src" / "Version.h").write_bytes(header)
+        elif header is not None:
+            (root / "src" / "Version.h").write_text(header)
+        before = files(root)
+        result = run(root, "release", "--header", "src/Version.h")
+        expect(errors, f"release of {case}", result, 1)
+        if "Traceback" in result.stderr:
+            errors.append(f"release of {case}: a traceback rather than a message")
+        if files(root) != before:
+            errors.append(f"release of {case}: changed the files")
+
+    # A good header beside a refused one: neither is written, nor any other file.
+    root = repository(work, "header_refused_beside_a_good_one", {"x.md": "minor\n\n- X.\n"},
+                      CHANGELOG)
+    (root / "CMakeLists.txt").write_text(CMAKE)
+    (root / "good.h").write_text(HEADER)
+    (root / "bad.h").write_text("#define DEMO_NAME \"demo\"\n")
+    before = files(root)
+    expect(errors, "release of a good header beside a refused one",
+           run(root, "release", "1.4.0", "--header", "good.h", "--header", "bad.h"), 1)
+    if files(root) != before:
+        errors.append("release of a good header beside a refused one: changed the files")
+    return errors
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as work:
-        errors = check_cases(Path(work)) + release_cases(Path(work)) + version_cases(Path(work))
+        errors = (check_cases(Path(work)) + release_cases(Path(work)) + version_cases(Path(work))
+                  + header_cases(Path(work)))
     for error in errors:
         print(error, file=sys.stderr)
     if errors:
