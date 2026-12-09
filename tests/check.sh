@@ -212,13 +212,13 @@ constexpr uint8_t kByteWidth{CHAR_BIT};
 }  // namespace demo
 
 #endif  // DEMO_SRC_DEMO_BYTE_WIDTH_H_'
-# A test of a value no enumerator names, which CodingStyle T-15 asks of a switch over an enum
+# A test of a value no enumerator names, which coding-style.md T-15 asks of a switch over an enum
 # class that has to handle one: valid, as the enum has its underlying type, though the analyzer's
 # EnumCastOutOfRange reports every such cast.
 readonly ENUM_CAST_TEST='// Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// A value no enumerator names, as CodingStyle T-15 has a test cast one.
+// A value no enumerator names, as coding-style.md T-15 has a test cast one.
 
 #include <gtest/gtest.h>
 #include <stdint.h>
@@ -264,7 +264,7 @@ readonly UNUSED_INCLUDE_HEADER='// Copyright 2026 Andreas Burnickl
 
 #endif  // DEMO_SRC_UNUSED_INCLUDE_H_'
 # A source with an umlaut in a comment, as MaxMatrix had in its font, an example, a test script
-# and a comment (CodingStyle F-10): make lint has to name its file and line. As bytes, so that
+# and a comment (coding-style.md F-10): make lint has to name its file and line. As bytes, so that
 # this script itself stays ASCII.
 NOT_ASCII_SOURCE="$(printf '%s\n' '// Copyright 2026 Andreas Burnickl' \
   '// SPDX-License-Identifier: GPL-3.0-or-later' '' \
@@ -272,7 +272,11 @@ NOT_ASCII_SOURCE="$(printf '%s\n' '// Copyright 2026 Andreas Burnickl' \
 readonly NOT_ASCII_SOURCE
 # The finding make lint has to print for it, and the line that names the rule.
 readonly NOT_ASCII_FINDING='not_ascii\.cpp:4:// The size'
-readonly NOT_ASCII_RULE='Not ASCII \(CodingStyle F-10\)'
+readonly NOT_ASCII_RULE='Not ASCII \(coding-style.md F-10\)'
+# A document in upper case in docs/, and one of the project's own at the root (coding-style.md
+# F-16): make lint has to name each.
+readonly BAD_DOCUMENT_FINDING='docs/CodingStyle\.md: a document is named in lower case'
+readonly ROOT_DOCUMENT_FINDING='ROADMAP\.md: a document of the project.s own lies in docs/'
 # An entry of changelog.d/ whose first line is no kind of version: make lint has to name it. And
 # a good one, which make changelog gathers as the first version into the CHANGELOG.md the
 # template wrote, the version written into library.properties, or project() of CMakeLists.txt
@@ -618,6 +622,19 @@ main() {
       failed+=("lint-changelog")
     fi
     rm changelog.d/bad.md
+    echo "=== lint, documents named otherwise than F-16 asks"
+    echo '# Writing the code' > docs/CodingStyle.md
+    echo '# Roadmap' > ROADMAP.md
+    if output="$(run_check lint 2>&1)"; then
+      err "make lint passed docs/CodingStyle.md and ROADMAP.md."
+      failed+=("lint-document-names")
+    elif ! grep -Eq "${BAD_DOCUMENT_FINDING}" <<< "${output}" ||
+      ! grep -Eq "${ROOT_DOCUMENT_FINDING}" <<< "${output}"; then
+      err "${output}"
+      err "make lint failed, but did not name docs/CodingStyle.md and ROADMAP.md."
+      failed+=("lint-document-names")
+    fi
+    rm docs/CodingStyle.md ROADMAP.md
     echo "=== changelog, an entry gathered into CHANGELOG.md"
     echo "${CHANGELOG_ENTRY}" > changelog.d/good.md
     local released=""

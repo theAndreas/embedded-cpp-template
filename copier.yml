@@ -131,7 +131,7 @@ description:
   default: "{{ 'A firmware for the AVR.' if kind == 'firmware' else 'An Arduino library for the AVR.' if arduino else 'A C++ library for the AVR.' }}"
   validator: >-
     {% if not (description | regex_search('^[ -~]*$')) %}
-    ASCII only: it goes into sources, which make lint holds to ASCII (CodingStyle F-10).
+    ASCII only: it goes into sources, which make lint holds to ASCII (coding-style.md F-10).
     {% endif %}
 
 author:
@@ -141,7 +141,7 @@ author:
   validator: >-
     {% if not (author | regex_search('^[ -~]*$')) %}
     ASCII only: it goes into the copyright line of every source, which make lint holds to
-    ASCII (CodingStyle F-10); an umlaut as its two letters, Juergen.
+    ASCII (coding-style.md F-10); an umlaut as its two letters, Juergen.
     {% endif %}
 
 copyright_year:

@@ -13,14 +13,14 @@ simavr where simavr runs the part. A firmware is built by CMake, an image for ea
 its portable `src/` and its `platform/<name>/`, or by PlatformIO through a `platformio.ini`
 there. An Arduino library may have a `library.json` for PlatformIO's registry as well, its
 examples then built by PlatformIO a second time. Targets beyond the AVR are next, see
-[ROADMAP.md](ROADMAP.md).
+[docs/roadmap.md](docs/roadmap.md).
 
 ## What a project gets
 
 | Area | What | Where |
 |---|---|---|
 | One way in | A Makefile that names every build and check: `make` lists them, `make check` is what CI runs, `make lint` the checks of seconds | `Makefile`, `tools/project.mk` |
-| Style | The Google C++ style with `const` on the right, braced initialization, Doxygen blocks | `.clang-format`, `CPPLINT.cfg`, `docs/Documentation.md` |
+| Style | The Google C++ style with `const` on the right, braced initialization, Doxygen blocks | `.clang-format`, `CPPLINT.cfg`, `docs/documentation.md` |
 | Static analysis | clang-tidy with the C++ Core Guidelines, CERT, bugprone, the analyzer, Google's names and clang's warnings beyond `-Wall -Wextra`, every exception with its reason, and checks of our own (`house-*`) for the rules no check of clang-tidy's holds; cppcheck beside it; every header compiled on its own | `.clang-tidy`, `tools/`, `tools/lib/tidy/tidy_module/` |
 | Warnings | `-Wall -Wextra -Wconversion -Wsign-conversion -Wshadow`, errors in CI and under `make check`, on the host and in the build for each board, of the project's own files | `cmake/checks.cmake`, `CMakePresets.json`, `tools/lib/build_systems/arduino_cli.sh`, the `platformio.ini` |
 | Tests | GoogleTest on the host, by GCC and by clang, against a mock of the Arduino core for an Arduino library, also under ASan and UBSan, with coverage; tests of what must not compile; fuzzers on libFuzzer, going on from what the last run found; a self check on each target in simavr | `CMakeLists.txt`, `test/`, `examples/SelfCheck` |
