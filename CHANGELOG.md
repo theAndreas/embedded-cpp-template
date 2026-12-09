@@ -40,6 +40,13 @@ is missing, take it back from git and rename it, `git restore docs/Misra.md` and
 `git mv docs/Misra.md docs/misra.md`. The template changes their text only in the references,
 which the replace above brings, and `ROADMAP I-4` in `misra.md`, now `template roadmap I-4`.
 
+A line of the project's own in one of the four documents, a rule it added or one it changed, does
+not come along: copier carries no change across a file that changes its name, and writes the new
+one as the template has it. Compare each old document with its new name, as
+`git show HEAD:docs/Testing.md | diff - docs/testing.md`, and bring back what is the project's;
+beside it, the diff shows only the references this version renames and, in `coding-style.md`,
+F-16. Utl lost its rule TS-32 so.
+
 ## v0.26.0
 
 The tests on the host run a second time as C++20, by GCC and by clang: `make cxx20`, part of
