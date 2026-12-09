@@ -4,6 +4,46 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.28.0
+
+The review before a pull request is the skill `implementation-loop` and its agent
+`fresh-reviewer`, declared in `grimoire.toml` and installed by `make setup`; the agent
+`code-reviewer` is gone. And the rules a firmware gets name its standard and its checks, not a
+library's. A minor version: a file of the template goes, two come, and a project whose dev
+container is its own installs grim itself.
+
+- **One reviewer, not two:** `AGENTS.md` asked for `code-reviewer`, while `implementation-loop`,
+  which the dev containers of `ai-tools` install for every project, hands the review to
+  `fresh-reviewer`. The project's knowledge `code-reviewer` carried is in `AGENTS.md` now, which
+  `fresh-reviewer` reads from version 1.1 on, the rules' ids and "Done" among it; and
+  `code-reviewer` ran `make check` again in every round of the loop.
+- **grim in the dev container:** the Dockerfile installs grim, pinned with its checksum, and
+  `make setup` runs `grim install` where there is a `grimoire.lock` and grim. CI needs neither.
+- **`.gitignore`:** what `grim install` writes into `.claude/`, `.agents/`, `.codex/` and
+  `.opencode/` is not committed; the lock is.
+- **`docs/targets/avr.md`:** a firmware is built as `gnu++17` and writes `[[nodiscard]]` as it is;
+  the profile named `gnu++11` and a `<PREFIX>_NODISCARD` that only a library has. A flash pointer
+  read as one into RAM is shown by the board, not by a SelfCheck a firmware does not have, and
+  the profile names the part the image is built for beside the ATmega328P it measures by.
+- **`docs/testing.md`:** a firmware has four kinds of test, not five, and its compiler is
+  avr-gcc 14 in C++17; an Arduino library's 7.3 in C++11 and a CMake library's 14 in C++11.
+- **`docs/misra.md`:** Rule 4.1.1 names C++17 for a firmware.
+- **`devcontainer.yml` named the template's set-up:** its comments said the `postCreateCommand`
+  runs `tools/setup.sh`, which checks out the submodules and prepares the build. A project with
+  a set-up of its own got the comment all the same; Wordclock's feature checks out the
+  submodules in its `onCreateCommand` and runs commands of its own after it. The comments now
+  speak of the lifecycle commands and name the template's as an example.
+
+On the update: `.claude/agents/code-reviewer.md` is deleted; a project that changed it gets a
+conflict and decides whether its changes belong in `AGENTS.md`. A project whose dev container is
+its own installs grim there and runs `grim install` where it sets up, as `tools/setup.sh` does.
+A firmware that wrote the standard into its own notes as a departure can drop it.
+
+A runner's uid is 1001, and the dev container CLI moves the remote user to it, re-owning the
+home but nothing else. A project whose image gives the remote user a folder outside the home, as
+Wordclock's tool environment in `/opt`, takes it over when the container is created; the
+workflow's first run in Wordclock found it.
+
 ## v0.27.1
 
 A workflow of its own builds the dev container, started by hand: `devcontainer.yml`. A patch
