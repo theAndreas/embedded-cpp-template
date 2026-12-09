@@ -26,7 +26,7 @@ examples then built by PlatformIO a second time. Targets beyond the AVR are next
 | Tests | GoogleTest on the host, by GCC and by clang, against a mock of the Arduino core for an Arduino library, also under ASan and UBSan, with coverage; tests of what must not compile; fuzzers on libFuzzer, going on from what the last run found; a self check on each target in simavr | `CMakeLists.txt`, `test/`, `examples/SelfCheck` |
 | Targets | One or several, each built by arduino-cli, by CMake with a toolchain file (`cmake/toolchains/avr-gcc.cmake`) or by PlatformIO, mixed in one project as it needs; every example compiled for each, without a warning, its flash and RAM in a table, and read by clang-tidy as the target compiles it; on an AVR that CMake builds, the deepest stack of each against the RAM it leaves | `tools/project.sh`, `tools/lib/`, `tools/lib/stack/avr_stack.py` |
 | Documentation | Doxygen, failing on a gap, published on GitHub Pages | `Doxyfile`, `tools/docs.sh` |
-| CI | Every target of `make check`, in `ci.yml` and `static-analysis.yml`, each with a badge; a release from a tag | `.github/` |
+| CI | Every target of `make check`, in `ci.yml` and `static-analysis.yml`, each with a badge; a release from a tag; the dev container built by hand, `devcontainer.yml` | `.github/` |
 | Tools | The Python tools pinned in `uv.lock`, the same in the container and in CI | `pyproject.toml`, `uv.lock` |
 | Dev container | Every tool pinned with its checksum; clangd with the databases of the host and the first target | `.devcontainer/` |
 
