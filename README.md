@@ -62,7 +62,7 @@ one. Commit before an update, review the diff after it, and run `make check`.
 - **The template's**: the configuration, the `Makefile`, `tools/` except `project.sh` and
   `project.mk`, `cmake/checks.cmake` and the toolchain files of `cmake/toolchains/`,
   `pyproject.toml` and `uv.lock`, the workflows and actions in `.github/`, the dev container,
-  `AGENTS.md`, the review agent `.claude/agents/code-reviewer.md` and `docs/`. An update brings
+  `AGENTS.md`, `grimoire.toml` and `grimoire.lock`, which declare the review agent, and `docs/`. An update brings
   every change to them. A project may still change one: add its own exceptions at the end of a
   list in `.clang-tidy`, with the reason, and the merge keeps them. A job of its own goes into a
   workflow of its own.
