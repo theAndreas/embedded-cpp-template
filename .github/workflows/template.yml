@@ -5,6 +5,9 @@ name: Template
 
 on:
   pull_request:
+  # Started by hand as well: the action pins-pull-request starts it on the branch of its pull
+  # request, which the workflow's token opens and GitHub runs no workflow for.
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -33,8 +36,9 @@ jobs:
           # own, which tidy builds in the project as well; that the cache of tools/tidy.sh
           # skips clang-tidy only where the result cannot differ; that clang reads a database of
           # a GCC cross compiler as that compiler; and how tools/lib/stack/avr_stack.py follows
-          # a call through a pointer; and how tools/changelog.py gathers the entries of
-          # changelog.d/, the template's own among them. Each against its cases.
+          # a call through a pointer; how tools/changelog.py gathers the entries of
+          # changelog.d/, the template's own among them; and how tools/pins.py moves a pin,
+          # against a GitHub of its own. Each against its cases.
           - name: The template's own scripts and their cases
             run: |
               uvx --from shellcheck-py==0.11.0.1 shellcheck --enable=check-extra-masked-returns \
@@ -46,6 +50,7 @@ jobs:
               tests/clang_database.py
               tests/avr_stack.py
               tests/changelog.py
+              tests/pins.py
 
           # A library of CMake alone, arduino=false: every check, and the checks that walk TARGETS
           # for an ATmega328P and an ATmega2560.
@@ -93,12 +98,29 @@ jobs:
           # copier reads the template's history to name the version a project was made from.
           fetch-depth: 0
 
+      # arduino-cli and uv at the versions the template's Dockerfile pins, as a project's CI
+      # takes them from its own: the pull request of the workflow Pins, which moves them there,
+      # then tries the new ones here.
+      - name: Read the versions of the Dockerfile
+        id: versions
+        run: |
+          for name in ARDUINO_CLI UV; do
+            version="$(sed -n "s/^ARG ${name}_VERSION=//p" template/.devcontainer/Dockerfile)"
+            if [ -z "$version" ]; then
+              echo "::error::template/.devcontainer/Dockerfile names no ARG ${name}_VERSION"
+              exit 1
+            fi
+            echo "${name,,}=$version" >> "$GITHUB_OUTPUT"
+          done
+
       # setup-uv has no tag for a major version, only full ones.
       - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: ${{ steps.versions.outputs.uv }}
 
       - uses: arduino/setup-arduino-cli@v2
         with:
-          version: 1.5.1
+          version: ${{ steps.versions.outputs.arduino_cli }}
 
       # As the Dockerfile of the template installs them, through the action a project's CI
       # installs with, so that a change to it is tried here before a project gets it; gcc-avr and
