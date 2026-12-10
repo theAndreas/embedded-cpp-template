@@ -80,7 +80,11 @@ beyond the core. `tools/project.mk` holds the project's own targets of the Makef
 version from `make changelog`.
 
 The template's Dependabot keeps its actions and `uv.lock` current; a project gets those updates
-with `copier update`, not with a Dependabot of its own, so that the two never conflict.
+with `copier update`, not with a Dependabot of its own, so that the two never conflict. What
+Dependabot cannot read, the tools the Dockerfile downloads with their checksums, the template's
+workflow Pins moves every week, by `template/tools/pins.py`, and an update brings that too. A
+project's own pins, as a platform or a library its `platformio.ini` names by URL, it adds to
+`PIN_FILES` in `tools/project.mk`; its workflow Pins moves them the same way.
 
 ## Bringing in an existing project
 

@@ -1,0 +1,37 @@
+# Every week, the pins of the template's Dockerfile, the tools it downloads with their checksums,
+# against the newest release of each that is a week old, by the tools/pins.py a project gets; what
+# moved goes into a pull request that the workflow Template checks, and a project takes it with
+# `copier update`. The image as a whole is tried by the next build of a dev container, as no
+# workflow of the template builds one. The action that opens it is the one a project's workflow Pins uses, and says
+# what the repository has to allow.
+name: Pins
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+# Pushing the branch, opening its pull request, and starting the workflows on it.
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pins:
+    name: Pins
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Move the pins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 template/tools/pins.py --fix template/.devcontainer/Dockerfile | tee "$RUNNER_TEMP/pins.txt"
+      - uses: ./template/.github/actions/pins-pull-request
+        with:
+          report: ${{ runner.temp }}/pins.txt

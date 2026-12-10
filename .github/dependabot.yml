@@ -11,9 +11,9 @@
 # withdrawn or followed by a quick fix is usually so within days. Security updates are not held
 # back by it.
 #
-# What this cannot read stays a pin somebody bumps by hand: the dev container's ARGs in
-# template/.devcontainer/Dockerfile, arduino-cli, arduino-lint and uv with their checksums, and
-# the Arduino core in a project's tools/project.sh.
+# What this cannot read, the dev container's ARGs in template/.devcontainer/Dockerfile,
+# arduino-cli, arduino-lint, uv and grim with their checksums, the workflow Pins moves every
+# week; the Arduino core in a project's tools/project.sh stays a pin somebody bumps by hand.
 version: 2
 updates:
   # The template's own workflow, and those of a project with the composite actions they call.
