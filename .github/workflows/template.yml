@@ -98,12 +98,29 @@ jobs:
           # copier reads the template's history to name the version a project was made from.
           fetch-depth: 0
 
+      # arduino-cli and uv at the versions the template's Dockerfile pins, as a project's CI
+      # takes them from its own: the pull request of the workflow Pins, which moves them there,
+      # then tries the new ones here.
+      - name: Read the versions of the Dockerfile
+        id: versions
+        run: |
+          for name in ARDUINO_CLI UV; do
+            version="$(sed -n "s/^ARG ${name}_VERSION=//p" template/.devcontainer/Dockerfile)"
+            if [ -z "$version" ]; then
+              echo "::error::template/.devcontainer/Dockerfile names no ARG ${name}_VERSION"
+              exit 1
+            fi
+            echo "${name,,}=$version" >> "$GITHUB_OUTPUT"
+          done
+
       # setup-uv has no tag for a major version, only full ones.
       - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: ${{ steps.versions.outputs.uv }}
 
       - uses: arduino/setup-arduino-cli@v2
         with:
-          version: 1.5.1
+          version: ${{ steps.versions.outputs.arduino_cli }}
 
       # As the Dockerfile of the template installs them, through the action a project's CI
       # installs with, so that a change to it is tried here before a project gets it; gcc-avr and

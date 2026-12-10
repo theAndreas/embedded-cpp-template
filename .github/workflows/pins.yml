@@ -1,8 +1,9 @@
 # Every week, the pins of the template's Dockerfile, the tools it downloads with their checksums,
 # against the newest release of each that is a week old, by the tools/pins.py a project gets; what
-# moved goes into a pull request that the workflow Template checks, and a project takes it with
-# `copier update`. The image as a whole is tried by the next build of a dev container, as no
-# workflow of the template builds one. The action that opens it is the one a project's workflow Pins uses, and says
+# moved goes into a pull request that the workflow Template checks, with arduino-cli,
+# arduino-lint and uv at the versions it moves, and a project takes it with `copier update`. grim
+# and the image as a whole are tried by the next build of a dev container, as no workflow of the
+# template builds one. The action that opens it is the one a project's workflow Pins uses, and says
 # what the repository has to allow.
 name: Pins
 
