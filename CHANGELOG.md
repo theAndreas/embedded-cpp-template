@@ -4,6 +4,14 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.29.1
+
+Two linters of the tools' environment at their newest releases, from the template's Dependabot.
+A patch version: `uv.lock` changes, and `uv run` installs the new versions on its next call.
+
+- **clang-tidy 23.1.6** in place of 23.1.4.
+- **gcovr 8.9** in place of 8.8.
+
 ## v0.29.0
 
 What Dependabot cannot read is moved every week as well: a tool the Dockerfile downloads with
