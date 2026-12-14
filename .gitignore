@@ -1,5 +1,7 @@
 build/
 .venv/
+# What Python compiles of a script it imports, as a test of tools/ may.
+__pycache__/
 # A dev container variant of the site, see .devcontainer/README.md.
 /.devcontainer/vector/
 # The lock file VS Code writes beside a devcontainer.json: the shared feature is local, and the

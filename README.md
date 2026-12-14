@@ -62,7 +62,7 @@ one. Commit before an update, review the diff after it, and run `make check`.
 - **The template's**: the configuration, the `Makefile`, `tools/` except `project.sh` and
   `project.mk`, `cmake/checks.cmake` and the toolchain files of `cmake/toolchains/`,
   `pyproject.toml` and `uv.lock`, the workflows and actions in `.github/`, the dev container,
-  `AGENTS.md`, the review agent `.claude/agents/code-reviewer.md` and `docs/`. An update brings
+  `AGENTS.md`, `grimoire.toml` and `grimoire.lock`, which declare the review agent, and `docs/`. An update brings
   every change to them. A project may still change one: add its own exceptions at the end of a
   list in `.clang-tidy`, with the reason, and the merge keeps them. A job of its own goes into a
   workflow of its own.
@@ -80,7 +80,11 @@ beyond the core. `tools/project.mk` holds the project's own targets of the Makef
 version from `make changelog`.
 
 The template's Dependabot keeps its actions and `uv.lock` current; a project gets those updates
-with `copier update`, not with a Dependabot of its own, so that the two never conflict.
+with `copier update`, not with a Dependabot of its own, so that the two never conflict. What
+Dependabot cannot read, the tools the Dockerfile downloads with their checksums, the template's
+workflow Pins moves every week, by `template/tools/pins.py`, and an update brings that too. A
+project's own pins, as a platform or a library its `platformio.ini` names by URL, it adds to
+`PIN_FILES` in `tools/project.mk`; its workflow Pins moves them the same way.
 
 ## Bringing in an existing project
 

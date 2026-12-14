@@ -4,6 +4,80 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.29.1
+
+Two linters of the tools' environment at their newest releases, from the template's Dependabot.
+A patch version: `uv.lock` changes, and `uv run` installs the new versions on its next call.
+
+- **clang-tidy 23.1.6** in place of 23.1.4.
+- **gcovr 8.9** in place of 8.8.
+
+## v0.29.0
+
+What Dependabot cannot read is moved every week as well: a tool the Dockerfile downloads with
+its checksum, and a platform or a library a `platformio.ini` names by its URL. A comment `pin:`
+above each says where its versions come from; `make pins` checks them against the newest
+release or commit a week old, `FIX=1` moves them, and the workflow Pins does so in a pull
+request of its own. A minor version: a script, a workflow and an action come, and the workflows
+of a pull request can be started by hand.
+
+- **`tools/pins.py` and `make pins`:** the pins of `PIN_FILES`, which `tools/project.mk` adds,
+  each against its repository on GitHub; a tool's checksums from the files it downloads.
+- **The workflow Pins:** every Monday, `make pins FIX=1`, and what moved goes into a pull request
+  on the branch `pins`, by the action `pins-pull-request`. The workflow's token opens it, for
+  which GitHub starts no workflow, so the action starts each workflow that runs on a pull
+  request and has `workflow_dispatch`; `ci.yml`, `static-analysis.yml` and `docs.yml` have it
+  now. While its pull request is open, the next week's run leaves the branch alone.
+- **The Dockerfile's tools:** arduino-cli, arduino-lint, uv and grim carry their comment `pin:`;
+  the template's own workflow moves them, and `copier update` brings the new versions, so a
+  project does not list the Dockerfile in `PIN_FILES`.
+
+On the update: allow the workflow its pull request, in Settings, Actions, General, "Allow GitHub
+Actions to create and approve pull requests"; without it the workflow fails at that step. Add
+`workflow_dispatch` to a workflow of the project's own that runs on a pull request, so that the
+pull request of the pins starts it as well. A project with pins of its own marks each with a
+comment `pin:` and adds its file to `PIN_FILES`.
+
+## v0.28.0
+
+The review before a pull request is the skill `implementation-loop` and its agent
+`fresh-reviewer`, declared in `grimoire.toml` and installed by `make setup`; the agent
+`code-reviewer` is gone. And the rules a firmware gets name its standard and its checks, not a
+library's. A minor version: a file of the template goes, two come, and a project whose dev
+container is its own installs grim itself.
+
+- **One reviewer, not two:** `AGENTS.md` asked for `code-reviewer`, while `implementation-loop`,
+  which the dev containers of `ai-tools` install for every project, hands the review to
+  `fresh-reviewer`. The project's knowledge `code-reviewer` carried is in `AGENTS.md` now, which
+  `fresh-reviewer` reads from version 1.1 on, the rules' ids and "Done" among it; and
+  `code-reviewer` ran `make check` again in every round of the loop.
+- **grim in the dev container:** the Dockerfile installs grim, pinned with its checksum, and
+  `make setup` runs `grim install` where there is a `grimoire.lock` and grim. CI needs neither.
+- **`.gitignore`:** what `grim install` writes into `.claude/`, `.agents/`, `.codex/` and
+  `.opencode/` is not committed; the lock is.
+- **`docs/targets/avr.md`:** a firmware is built as `gnu++17` and writes `[[nodiscard]]` as it is;
+  the profile named `gnu++11` and a `<PREFIX>_NODISCARD` that only a library has. A flash pointer
+  read as one into RAM is shown by the board, not by a SelfCheck a firmware does not have, and
+  the profile names the part the image is built for beside the ATmega328P it measures by.
+- **`docs/testing.md`:** a firmware has four kinds of test, not five, and its compiler is
+  avr-gcc 14 in C++17; an Arduino library's 7.3 in C++11 and a CMake library's 14 in C++11.
+- **`docs/misra.md`:** Rule 4.1.1 names C++17 for a firmware.
+- **`devcontainer.yml` named the template's set-up:** its comments said the `postCreateCommand`
+  runs `tools/setup.sh`, which checks out the submodules and prepares the build. A project with
+  a set-up of its own got the comment all the same; Wordclock's feature checks out the
+  submodules in its `onCreateCommand` and runs commands of its own after it. The comments now
+  speak of the lifecycle commands and name the template's as an example.
+
+On the update: `.claude/agents/code-reviewer.md` is deleted; a project that changed it gets a
+conflict and decides whether its changes belong in `AGENTS.md`. A project whose dev container is
+its own installs grim there and runs `grim install` where it sets up, as `tools/setup.sh` does.
+A firmware that wrote the standard into its own notes as a departure can drop it.
+
+A runner's uid is 1001, and the dev container CLI moves the remote user to it, re-owning the
+home but nothing else. A project whose image gives the remote user a folder outside the home, as
+Wordclock's tool environment in `/opt`, takes it over when the container is created; the
+workflow's first run in Wordclock found it.
+
 ## v0.27.1
 
 A workflow of its own builds the dev container, started by hand: `devcontainer.yml`. A patch
