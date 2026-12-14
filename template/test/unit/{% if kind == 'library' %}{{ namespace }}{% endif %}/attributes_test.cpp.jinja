@@ -1,0 +1,28 @@
+// Copyright {{ copyright_year }} {{ author }}
+// SPDX-License-Identifier: {{ license }}
+
+#include "{{ namespace }}/attributes.h"
+
+#include <gtest/gtest.h>
+
+#include "test/unit/{{ namespace }}/attributes_fixture.h"
+
+namespace {{ namespace }} {
+namespace {
+
+/*
+ * Tests that Discard() drops the result and not the call. That it silences
+ * the warning is checked by the build itself, with warnings as errors under
+ * `make check`: where the macro is GCC's warn_unused_result, GCC warns through
+ * a cast to void.
+ */
+TEST(DiscardTest, LeavesTheCallItsEffect) {
+  Sender sender;
+
+  Discard(sender.Send());
+
+  EXPECT_TRUE(sender.sent());
+}
+
+}  // namespace
+}  // namespace {{ namespace }}
