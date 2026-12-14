@@ -123,14 +123,14 @@ answer says that it had none, and why.
 |---|---|
 {%- if kind == 'firmware' %}
 | The firmware | `src/`, a folder per module, portable; `platform/<name>/` what a target needs, its `main()` among it |
-| Tests | `test/unit/`, `test/multi_unit/`, `test/component/`, GoogleTest on the host, of what `src/` computes; shared helpers and fakes in `test/support/` |
+| Tests | `test/unit/`, `test/multi_unit/`, `test/component/`, GoogleTest on the host, of what `src/` computes; fixtures, shared helpers and fakes in `test/support/` |
 {%- elif arduino %}
 | The library | `src/`, the header a sketch includes is `src/{{ project_name }}.h` |
-| Tests | `test/unit/`, `test/multi_unit/`, `test/component/`, GoogleTest against a mock of the Arduino core in `test/mock/`; shared helpers and fakes in `test/support/` |
+| Tests | `test/unit/`, `test/multi_unit/`, `test/component/`, GoogleTest against a mock of the Arduino core in `test/mock/`; fixtures, shared helpers and fakes in `test/support/` |
 | Examples | `examples/`, sketches; `SelfCheck` runs on the board in simavr |
 {%- else %}
 | The library | `src/`, the header that includes all of it is `src/{{ project_name }}.h` |
-| Tests | `test/unit/`, `test/multi_unit/`, `test/component/`, GoogleTest on the host; shared helpers and fakes in `test/support/` |
+| Tests | `test/unit/`, `test/multi_unit/`, `test/component/`, GoogleTest on the host; fixtures, shared helpers and fakes in `test/support/` |
 | Examples | `examples/<Name>/<Name>.cpp`, programs with a `main()`; `SelfCheck` runs on the part in simavr |
 {%- endif %}
 | The project's settings | `tools/project.sh` (targets, variants, hooks), `tools/project.mk` (own targets) |

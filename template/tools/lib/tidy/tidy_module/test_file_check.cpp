@@ -256,9 +256,9 @@ void TestFileCheck::CheckDeclarations(clang::DeclContext const& context) {
       what = "'" + named->getNameAsString() + "'";
     }
     diag(expansion,
-         "%0 declared beside the tests: a test file holds only its tests, its "
-         "fixture and helpers lie in a header beside it, and what several "
-         "files share in test/support/ (testing.md TS-36)")
+         "%0 declared beside the tests: a test file holds only its tests, and "
+         "its fixture and helpers lie in a header of test/support/fixtures/ "
+         "(testing.md TS-36)")
         << what;
   }
 }

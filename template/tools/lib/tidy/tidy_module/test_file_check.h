@@ -22,8 +22,7 @@ namespace house {
  * TS-33. Reported in it:
  * - a declaration at namespace scope that no macro of GoogleTest makes, as a
  *   fixture, a helper function, a constant or a `static_assert`: the fixture
- *   and helpers of a test file lie in a header beside it, what several files
- *   share in `test/support/`. A using-declaration, a using-directive, a
+ *   and helpers of a test file lie in a header of `test/support/fixtures/`. A using-declaration, a using-directive, a
  *   namespace alias and a type alias pass, as they name what is declared
  *   elsewhere.
  * - a test, `TEST` and its kin, whose line above, past a `NOLINTNEXTLINE` or a

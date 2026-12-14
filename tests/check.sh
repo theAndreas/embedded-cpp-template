@@ -231,10 +231,10 @@ constexpr uint8_t kByteWidth{CHAR_BIT};
 readonly ENUM_CAST_FIXTURE='// Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What enum_cast_test.cpp tests, beside it, as a test file holds only tests.
+// What test/unit/enum_cast_test.cpp tests, as a test file holds only tests.
 
-#ifndef DEMO_TEST_UNIT_ENUM_CAST_FIXTURE_H_
-#define DEMO_TEST_UNIT_ENUM_CAST_FIXTURE_H_
+#ifndef DEMO_TEST_SUPPORT_FIXTURES_UNIT_ENUM_CAST_FIXTURE_H_
+#define DEMO_TEST_SUPPORT_FIXTURES_UNIT_ENUM_CAST_FIXTURE_H_
 
 #include <stdint.h>
 
@@ -253,7 +253,7 @@ inline bool IsNamed(Mode mode) {
 
 }  // namespace enum_cast
 
-#endif  // DEMO_TEST_UNIT_ENUM_CAST_FIXTURE_H_'
+#endif  // DEMO_TEST_SUPPORT_FIXTURES_UNIT_ENUM_CAST_FIXTURE_H_'
 readonly ENUM_CAST_TEST='// Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
@@ -261,7 +261,7 @@ readonly ENUM_CAST_TEST='// Copyright 2026 Andreas Burnickl
 
 #include <gtest/gtest.h>
 
-#include "test/unit/enum_cast_fixture.h"
+#include "test/support/fixtures/unit/enum_cast_fixture.h"
 
 namespace enum_cast {
 namespace {
@@ -646,7 +646,8 @@ main() {
   if [[ -d src/demo ]]; then
     echo "${LIMITS_HEADER}" > src/demo/byte_width.h
   fi
-  echo "${ENUM_CAST_FIXTURE}" > test/unit/enum_cast_fixture.h
+  mkdir -p test/support/fixtures/unit
+  echo "${ENUM_CAST_FIXTURE}" > test/support/fixtures/unit/enum_cast_fixture.h
   echo "${ENUM_CAST_TEST}" > test/unit/enum_cast_test.cpp
   mkdir -p test/support/fakes test/unit/support/fakes test/component
   echo "${CLOCK_FAKE_HEADER}" > test/support/fakes/ClockFake.h

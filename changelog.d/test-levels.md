@@ -9,10 +9,11 @@ says in a comment what it shows. A project moves its tests by hand: `copier upda
   of the code sees it. Each level is a program of its own, labelled in CTest; `make unit` runs
   the unit tests alone, in seconds. A test file in no level fails the configuration, as no
   program would build it. Coverage counts the unit tests alone (TS-4).
-- **A test file holds only tests** (TS-36, TS-37): its fixture and helpers lie in a header beside
-  it, `BitFixture.h` beside `BitTest.cpp`; what several files share, a fake, the printers of the
-  types, in `test/support/`, whose sources go into every test program. A fake has a test of its
-  own.
+- **A test file holds only tests** (TS-36, TS-37): its fixture and helpers lie in a header of
+  `test/support/fixtures/`, at the test file's path, `fixtures/unit/Text/MaxMatrixTextFixture.h`
+  for `unit/Text/MaxMatrixTextTest.cpp`; what several files share, a fake, the printers of the
+  types, in `test/support/` as well, whose sources go into every test program. A fake has a test
+  of its own.
 - **A comment above each test** (TS-38) says what its name cannot: the case and why that case;
   three lines or more are a block that lists the steps.
 - **The new check `house-test-file`** reports, in the folders of the levels, a declaration
@@ -28,8 +29,8 @@ On the update, `make tidy` and the other checks pass as before: the new check re
 folders of the levels, and the coverage counts every test until there are labels. To move:
 
 1. Move each test file below `test/unit/`, or `test/multi_unit/` and `test/component/` where it
-   shows more than one unit; a simulator or fake that several test files use into
-   `test/support/`. The mock of the core stays in `test/mock/`.
+   shows more than one unit; its fixture and helpers into `test/support/fixtures/`, a simulator
+   or fake that several test files use into `test/support/`. The mock of the core stays in `test/mock/`.
 2. In the same change, in `CMakeLists.txt`, replace the test program of `add_variant()` by
    `add_host_tests(VARIANT ${name} LIBRARY <namespace>_${name} FEATURE <the standard>)` and remove
    the glob of the test sources, as the template's `CMakeLists.txt` now has it: it fails on a test
