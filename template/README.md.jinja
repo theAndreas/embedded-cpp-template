@@ -81,7 +81,8 @@ make setup    # the submodules and the pinned Arduino core, once
 make setup    # the submodules, and checks the toolchain file of each target, once
 {%- endif %}
 make lint     # the checks of seconds; make fmt formats
-make tests    # the tests on the host
+make unit     # the unit tests on the host, in seconds
+make tests    # all tests on the host
 make check    # all of it, warnings as errors, as CI
 ```
 

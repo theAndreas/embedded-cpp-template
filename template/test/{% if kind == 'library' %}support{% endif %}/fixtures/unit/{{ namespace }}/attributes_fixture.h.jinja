@@ -1,12 +1,14 @@
 // Copyright {{ copyright_year }} {{ author }}
 // SPDX-License-Identifier: {{ license }}
+//
+// What the tests of test/unit/{{ namespace }}/attributes_test.cpp share.
+
+#ifndef {{ project_name|upper }}_TEST_SUPPORT_FIXTURES_UNIT_{{ namespace|upper }}_ATTRIBUTES_FIXTURE_H_
+#define {{ project_name|upper }}_TEST_SUPPORT_FIXTURES_UNIT_{{ namespace|upper }}_ATTRIBUTES_FIXTURE_H_
 
 #include "{{ namespace }}/attributes.h"
 
-#include <gtest/gtest.h>
-
 namespace {{ namespace }} {
-namespace {
 
 // A result that must not be dropped, and an effect that shows the call.
 class Sender {
@@ -22,16 +24,6 @@ class Sender {
   bool sent_{false};
 };
 
-// That Discard() silences the warning is checked by the build itself, with
-// warnings as errors under `make check`: where the macro is GCC's
-// warn_unused_result, GCC warns through a cast to void.
-TEST(DiscardTest, LeavesTheCallItsEffect) {
-  Sender sender;
-
-  Discard(sender.Send());
-
-  EXPECT_TRUE(sender.sent());
-}
-
-}  // namespace
 }  // namespace {{ namespace }}
+
+#endif  // {{ project_name|upper }}_TEST_SUPPORT_FIXTURES_UNIT_{{ namespace|upper }}_ATTRIBUTES_FIXTURE_H_

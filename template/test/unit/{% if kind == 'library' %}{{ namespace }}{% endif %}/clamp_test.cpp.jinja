@@ -8,27 +8,34 @@
 namespace {{ namespace }} {
 namespace {
 
+// Tests that the order of the arguments does not matter.
 TEST(MinTest, ReturnsTheLesser) {
   EXPECT_EQ(Min(1, 2), 1);
   EXPECT_EQ(Min(2, 1), 1);
 }
 
+// Tests that the order of the arguments does not matter.
 TEST(MaxTest, ReturnsTheGreater) {
   EXPECT_EQ(Max(1, 2), 2);
   EXPECT_EQ(Max(2, 1), 2);
 }
 
+// Tests a value inside the range, which passes unchanged.
 TEST(ClampTest, KeepsAValueInRange) { EXPECT_EQ(Clamp(5, 0, 10), 5); }
 
+// Tests a negative value against a range that starts at zero.
 TEST(ClampTest, LimitsAValueBelow) { EXPECT_EQ(Clamp(-3, 0, 10), 0); }
 
+// Tests a value far above the range, not just one beyond it.
 TEST(ClampTest, LimitsAValueAbove) { EXPECT_EQ(Clamp(42, 0, 10), 10); }
 
+// Tests the edges themselves, which belong to the range (testing.md TS-15).
 TEST(ClampTest, KeepsTheBounds) {
   EXPECT_EQ(Clamp(0, 0, 10), 0);
   EXPECT_EQ(Clamp(10, 0, 10), 10);
 }
 
+// Tests that the compiler computes it, as a size or a constant needs (TS-16).
 TEST(ClampTest, IsAConstantExpression) {
   constexpr int kHigh{10};
   constexpr int kAbove{42};

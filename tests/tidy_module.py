@@ -154,11 +154,14 @@ def check_fixed(
     module: Path, source: Path, expected: dict[int, str], work: Path
 ) -> list[str]:
     """Applies the fix-its to a copy; it must compile and keep only the reports without one."""
-    copy = work / source.name
+    # At the path it has below the cases, as a check may read the path, as
+    # house-test-file reads the folder of a level of test.
+    copy = work / source.relative_to(CASES)
+    copy.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, copy)
     # With the headers of its folder, which a case may include as its own.
     for header in source.parent.glob("*.h"):
-        shutil.copyfile(header, work / header.name)
+        shutil.copyfile(header, copy.parent / header.name)
     clang_tidy(module, copy, "--fix")
     errors = []
     compiler = os.environ.get("CXX", "c++")

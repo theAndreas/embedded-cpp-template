@@ -142,25 +142,34 @@ readonly PGMSPACE_TEST='// Copyright 2026 Andreas Burnickl
 
 namespace {
 
-uint8_t const kByte PROGMEM{0x12u};
-uint16_t const kWord PROGMEM{0x1234u};
-uint32_t const kDoubleWord PROGMEM{0x12345678u};
-uint8_t const* const kPointer PROGMEM{&kByte};
-char const kText[] PROGMEM = "flash";
+// Tests a byte, which pgm_read_byte() reads by its address in flash.
+TEST(PgmspaceTest, ReadsAByte) {
+  static uint8_t const kByte PROGMEM{0x12u};
+  EXPECT_EQ(pgm_read_byte(&kByte), 0x12u);
+}
 
-TEST(PgmspaceTest, ReadsAByte) { EXPECT_EQ(pgm_read_byte(&kByte), 0x12u); }
+// Tests a word, both of whose bytes count.
+TEST(PgmspaceTest, ReadsAWord) {
+  static uint16_t const kWord PROGMEM{0x1234u};
+  EXPECT_EQ(pgm_read_word(&kWord), 0x1234u);
+}
 
-TEST(PgmspaceTest, ReadsAWord) { EXPECT_EQ(pgm_read_word(&kWord), 0x1234u); }
-
+// Tests a double word, all four of whose bytes count.
 TEST(PgmspaceTest, ReadsADoubleWord) {
+  static uint32_t const kDoubleWord PROGMEM{0x12345678u};
   EXPECT_EQ(pgm_read_dword(&kDoubleWord), 0x12345678u);
 }
 
+// Tests a pointer kept in flash to a byte kept there as well.
 TEST(PgmspaceTest, ReadsAPointer) {
+  static uint8_t const kByte PROGMEM{0x12u};
+  static uint8_t const* const kPointer PROGMEM{&kByte};
   EXPECT_EQ(pgm_read_ptr(static_cast<void const*>(&kPointer)), &kByte);
 }
 
+// Tests a copy of four bytes, and that it hands back where it copied to.
 TEST(PgmspaceTest, CopiesBytesIntoRam) {
+  static uint32_t const kDoubleWord PROGMEM{0x12345678u};
   uint32_t copy{0u};
 
   // NOLINTNEXTLINE(bugprone-unsafe-functions): MISRA 24.5.2, the mock itself
@@ -170,7 +179,9 @@ TEST(PgmspaceTest, CopiesBytesIntoRam) {
   EXPECT_EQ(copy, 0x12345678u);
 }
 
+// Tests bytes that are the same and bytes that differ in the last one alone.
 TEST(PgmspaceTest, ComparesBytesOfRamWithFlash) {
+  static uint32_t const kDoubleWord PROGMEM{0x12345678u};
   uint32_t const same{0x12345678u};
   uint32_t const other{0x12345679u};
 
@@ -180,7 +191,9 @@ TEST(PgmspaceTest, ComparesBytesOfRamWithFlash) {
   EXPECT_NE(memcmp_P(&other, &kDoubleWord, sizeof(other)), 0);
 }
 
+// Tests a text in flash, whose terminating zero does not count.
 TEST(PgmspaceTest, CountsTheCharactersOfAText) {
+  static char const kText[] PROGMEM = "flash";
   // NOLINTNEXTLINE(bugprone-unsafe-functions): MISRA 21.2.2, the mock itself
   EXPECT_EQ(strlen_P(kText), 5u);
 }
@@ -215,19 +228,21 @@ constexpr uint8_t kByteWidth{CHAR_BIT};
 # A test of a value no enumerator names, which coding-style.md T-15 asks of a switch over an enum
 # class that has to handle one: valid, as the enum has its underlying type, though the analyzer's
 # EnumCastOutOfRange reports every such cast.
-readonly ENUM_CAST_TEST='// Copyright 2026 Andreas Burnickl
+readonly ENUM_CAST_FIXTURE='// Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// A value no enumerator names, as coding-style.md T-15 has a test cast one.
+// What test/unit/enum_cast_test.cpp tests, as a test file holds only tests.
 
-#include <gtest/gtest.h>
+#ifndef DEMO_TEST_SUPPORT_FIXTURES_UNIT_ENUM_CAST_FIXTURE_H_
+#define DEMO_TEST_SUPPORT_FIXTURES_UNIT_ENUM_CAST_FIXTURE_H_
+
 #include <stdint.h>
 
-namespace {
+namespace enum_cast {
 
 enum class Mode : uint8_t { kOff, kOn };
 
-bool IsNamed(Mode mode) {
+inline bool IsNamed(Mode mode) {
   switch (mode) {
     case Mode::kOff:
     case Mode::kOn:
@@ -236,15 +251,160 @@ bool IsNamed(Mode mode) {
   return false;
 }
 
+}  // namespace enum_cast
+
+#endif  // DEMO_TEST_SUPPORT_FIXTURES_UNIT_ENUM_CAST_FIXTURE_H_'
+readonly ENUM_CAST_TEST='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// A value no enumerator names, as coding-style.md T-15 has a test cast one.
+
+#include <gtest/gtest.h>
+
+#include "test/support/fixtures/unit/enum_cast_fixture.h"
+
+namespace enum_cast {
+namespace {
+
+// Tests a value of the enum, which the switch names.
 TEST(EnumCastTest, TakesAValueAnEnumeratorNames) {
   EXPECT_TRUE(IsNamed(Mode::kOn));
 }
 
+// Tests a value cast from a number, which no case of the switch names.
 TEST(EnumCastTest, RefusesAValueNoEnumeratorNames) {
   EXPECT_FALSE(IsNamed(static_cast<Mode>(2)));
 }
 
+}  // namespace
+}  // namespace enum_cast'
+# A fake that tests of more than one file share, in test/support/ with a source of its own, its
+# unit test and a component test that uses it: each level of add_host_tests() a program of its
+# own, the source of test/support/ linked into each (testing.md TS-33, TS-37).
+readonly CLOCK_FAKE_HEADER='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// A clock the test sets, as a fake of test/support/ stands for one.
+
+#ifndef DEMO_TEST_SUPPORT_FAKES_CLOCKFAKE_H_
+#define DEMO_TEST_SUPPORT_FAKES_CLOCKFAKE_H_
+
+#include <stdint.h>
+
+namespace fakes {
+
+// A millisecond counter that moves only when told.
+class ClockFake {
+ public:
+  // The time, in milliseconds.
+  [[nodiscard]] uint32_t Now() const { return now_ms_; }
+  // Moves the time on by elapsed_ms, across its overflow as a counter does.
+  void Advance(uint32_t elapsed_ms);
+
+ private:
+  uint32_t now_ms_{0u};
+};
+
+}  // namespace fakes
+
+#endif  // DEMO_TEST_SUPPORT_FAKES_CLOCKFAKE_H_'
+readonly CLOCK_FAKE_SOURCE='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "test/support/fakes/ClockFake.h"
+
+#include <stdint.h>
+
+namespace fakes {
+
+void ClockFake::Advance(uint32_t elapsed_ms) { now_ms_ += elapsed_ms; }
+
+}  // namespace fakes'
+readonly CLOCK_FAKE_TEST='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "test/support/fakes/ClockFake.h"
+
+#include <gtest/gtest.h>
+#include <stdint.h>
+
+namespace fakes {
+namespace {
+
+// Tests the time of a clock not yet moved, as a counter starts after reset.
+TEST(ClockFakeTest, StartsAtZero) {
+  ClockFake const clock;
+  EXPECT_EQ(clock.Now(), 0u);
+}
+
+// Tests a move across the overflow, as a counter of 32 bits makes in 49 days.
+TEST(ClockFakeTest, WrapsAroundAsACounterDoes) {
+  ClockFake clock;
+  clock.Advance(UINT32_MAX);
+
+  clock.Advance(2u);
+
+  EXPECT_EQ(clock.Now(), 1u);
+}
+
+}  // namespace
+}  // namespace fakes'
+readonly CLOCK_COMPONENT_TEST='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <gtest/gtest.h>
+#include <stdint.h>
+
+#include "test/support/fakes/ClockFake.h"
+
+namespace {
+
+/*
+ * Tests a span measured as a difference across the overflow, as
+ * coding-style.md H-2 asks.
+ * - Start a millisecond before the overflow and move on by ten.
+ * - Expect a span of ten, which the sum of start and span would miss.
+ */
+TEST(ElapsedTimeTest, MeasuresASpanAcrossTheOverflow) {
+  fakes::ClockFake clock;
+  clock.Advance(UINT32_MAX);
+  uint32_t const start{clock.Now()};
+
+  clock.Advance(10u);
+
+  EXPECT_EQ(clock.Now() - start, 10u);
+}
+
 }  // namespace'
+# A test that lies in no level, which no program would build: make tests has to fail on it.
+readonly MISPLACED_TEST='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <gtest/gtest.h>
+
+namespace {
+
+// Tests nothing, as it is never built.
+TEST(MisplacedTest, IsNeverBuilt) { EXPECT_TRUE(true); }
+
+}  // namespace'
+readonly MISPLACED_FINDING='A test outside test/unit/, test/multi_unit/ and test/component/'
+# A test file with a helper beside its tests and a test without its comment: make tidy has to
+# report each (testing.md TS-36, TS-38).
+readonly HELPER_TEST='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <gtest/gtest.h>
+
+namespace {
+
+int Twice(int value) { return value * 2; }
+
+TEST(HelperTest, DoublesAValue) { EXPECT_EQ(Twice(2), 4); }
+
+}  // namespace'
+readonly HELPER_FINDINGS=("helper_test.cpp:[0-9:]+ (warning|error): 'Twice' declared beside the tests"
+  'helper_test.cpp:[0-9:]+ (warning|error): a test without its comment')
 # A header that includes what it does not use, on which make tidy has to fail: misc-include-cleaner
 # reports in the main file of a translation unit alone, and a header of src/ is one only where
 # tools/tidy.sh reads it as a file of its own. Written after the checks have passed, and removed
@@ -326,12 +486,12 @@ readonly VOLATILE_TEST='// Copyright 2026 Andreas Burnickl
 
 namespace {
 
-volatile uint32_t ticks{0u};
-
-TEST(VolatileCount, CountsATick) {
+// Tests an increment of a volatile, which C++20 deprecates.
+TEST(VolatileCountTest, CountsATick) {
+  uint32_t volatile ticks{0u};
   ++ticks;
   uint32_t const count{ticks};
-  EXPECT_EQ(1u, count);
+  EXPECT_EQ(count, 1u);
 }
 
 }  // namespace'
@@ -480,12 +640,20 @@ main() {
   # A project is a repository: the tools list its files with git.
   cd "${PROJECT_DIR}"
   if [[ -f test/mock/avr/pgmspace.h ]]; then
-    echo "${PGMSPACE_TEST}" > test/pgmspace_test.cpp
+    mkdir -p test/unit/mock
+    echo "${PGMSPACE_TEST}" > test/unit/mock/pgmspace_test.cpp
   fi
   if [[ -d src/demo ]]; then
     echo "${LIMITS_HEADER}" > src/demo/byte_width.h
   fi
-  echo "${ENUM_CAST_TEST}" > test/enum_cast_test.cpp
+  mkdir -p test/support/fixtures/unit
+  echo "${ENUM_CAST_FIXTURE}" > test/support/fixtures/unit/enum_cast_fixture.h
+  echo "${ENUM_CAST_TEST}" > test/unit/enum_cast_test.cpp
+  mkdir -p test/support/fakes test/unit/support/fakes test/component
+  echo "${CLOCK_FAKE_HEADER}" > test/support/fakes/ClockFake.h
+  echo "${CLOCK_FAKE_SOURCE}" > test/support/fakes/ClockFake.cpp
+  echo "${CLOCK_FAKE_TEST}" > test/unit/support/fakes/ClockFakeTest.cpp
+  echo "${CLOCK_COMPONENT_TEST}" > test/component/ElapsedTimeTest.cpp
   if ((targets)); then
     if [[ "${platformio}" == true && "${kind}" == firmware ]]; then
       echo "${MIXED_TARGETS}" >> tools/project.sh
@@ -543,7 +711,58 @@ main() {
       failed+=("${check}")
     fi
   done
+  if [[ " ${checks[*]} " =~ \ tests\  ]]; then
+    local output
+    echo "=== unit, the unit tests alone"
+    if ! output="$(STRICT=1 make unit 2>&1)"; then
+      err "${output}"
+      err "make unit failed."
+      failed+=("unit")
+    elif ! grep -q 'default/unit/ClockFakeTest' <<< "${output}" ||
+      grep -Eq 'default/(component|unit/shuffled)' <<< "${output}"; then
+      err "${output}"
+      err "make unit left out a unit test, or ran a component test or the shuffled run."
+      failed+=("unit")
+    fi
+    echo "=== tests, each level a program, shuffled as well"
+    if ! output="$(ctest --test-dir build/host -N 2>&1)" ||
+      ! grep -q 'default/component/ElapsedTimeTest.MeasuresASpanAcrossTheOverflow' <<< "${output}" ||
+      ! grep -q 'default/unit/shuffled' <<< "${output}" ||
+      ! grep -q 'default/component/shuffled' <<< "${output}"; then
+      err "${output}"
+      err "make tests built no program of the component level, or no shuffled run."
+      failed+=("tests-levels")
+    fi
+    echo "=== tests, a test that lies in no level"
+    echo "${MISPLACED_TEST}" > test/misplaced_test.cpp
+    if output="$(run_check tests 2>&1)"; then
+      err "make tests passed test/misplaced_test.cpp, which no program builds."
+      failed+=("tests-misplaced")
+    elif ! grep -q "${MISPLACED_FINDING}" <<< "${output}" ||
+      ! grep -q 'test/misplaced_test.cpp' <<< "${output}"; then
+      err "${output}"
+      err "make tests failed, but not on test/misplaced_test.cpp, which lies in no level."
+      failed+=("tests-misplaced")
+    fi
+    rm test/misplaced_test.cpp
+  fi
   if [[ " ${checks[*]} " =~ \ tidy\  ]]; then
+    echo "=== tidy, a test file with a helper and a test without its comment"
+    echo "${HELPER_TEST}" > test/unit/helper_test.cpp
+    local output finding
+    if output="$(run_check tidy 2>&1)"; then
+      err "make tidy passed test/unit/helper_test.cpp, with a helper and a test without comment."
+      failed+=("tidy-test-file")
+    else
+      for finding in "${HELPER_FINDINGS[@]}"; do
+        if ! grep -Eq "${finding}" <<< "${output}"; then
+          err "${output}"
+          err "make tidy failed, but did not report: ${finding}"
+          failed+=("tidy-test-file")
+        fi
+      done
+    fi
+    rm test/unit/helper_test.cpp
     echo "=== tidy, a header that includes what it does not use"
     echo "${UNUSED_INCLUDE_HEADER}" > src/unused_include.h
     local output
@@ -698,7 +917,7 @@ main() {
   fi
   if [[ " ${checks[*]} " =~ \ cxx20\  ]]; then
     local output file name preset
-    for file in src/demo/volatile_count.cpp test/demo/volatile_count_test.cpp; do
+    for file in src/demo/volatile_count.cpp test/unit/demo/volatile_count_test.cpp; do
       echo "=== cxx20, an increment of a volatile in ${file}, which C++20 deprecates"
       mkdir -p "$(dirname "${file}")"
       if [[ "${file}" == test/* ]]; then
