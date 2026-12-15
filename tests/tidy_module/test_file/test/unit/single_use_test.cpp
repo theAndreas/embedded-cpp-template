@@ -188,6 +188,34 @@ TEST(PairTest, PrintsItsFirst) {
   EXPECT_EQ(out, 1);
 }
 
+constexpr int kEarly[]{1, 2};  // house: beside
+INSTANTIATE_TEST_SUITE_P(Above, ScaleTest, ::testing::ValuesIn(kEarly));
+
+// A table that the instances of another suite above the test take as well.
+TEST(EarlyTest, ReadsIt) { EXPECT_EQ(kEarly[0], 1); }
+
+// A test of a suite whose instances, after it, take the table below them.
+TEST_P(ScaleTest, StaysAtMostTwo) { EXPECT_TRUE(GetParam() <= 2); }
+
+constexpr int kLate[]{1, 2};  // house: beside
+INSTANTIATE_TEST_SUITE_P(Late, ScaleTest, ::testing::ValuesIn(kLate));
+
+// A test that the table above it, of the instances of the test before, does
+// not serve.
+TEST(AfterTest, TakesNothing) { EXPECT_TRUE(true); }
+
+struct Wide {  // house: beside
+  int value;
+};
+
+// A type that the list of a typed suite after it names as well.
+TEST(WideTest, IsSized) { EXPECT_TRUE(sizeof(Wide) > 0U); }
+
+TYPED_TEST_SUITE(SizeTest, ::testing::Types<Wide>);
+
+// A typed test over the type above the test before.
+TYPED_TEST(SizeTest, SizesIt) { EXPECT_TRUE(sizeof(TypeParam) > 0U); }
+
 constexpr int kAfterTheLast{1};  // house: beside
 
 }  // namespace

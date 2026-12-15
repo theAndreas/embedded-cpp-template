@@ -28,11 +28,11 @@ namespace house {
  *   using-declaration, a using-directive, a namespace alias and a type alias
  *   pass, as they name what is declared elsewhere. So does a declaration that
  *   one test alone uses, the test right below it: one named outside itself
- *   only up to the end of that test's body, or in an instance of that test's
- *   suite before the next test. An overloaded operator and a `PrintTo()` do
- *   not pass, as GoogleTest calls them from its own templates, where a use is
- *   not seen. Whether the declaration could have stood in the test's body is
- *   left to review.
+ *   only up to the end of that test's body, and in a macro of a suite, as an
+ *   instance, only of that test's own suite before the next test. An overloaded
+ * operator and a `PrintTo()` do not pass, as GoogleTest calls them from its own
+ * templates, where a use is not seen. Whether the declaration could have stood
+ * in the test's body is left to review.
  * - a test, `TEST` and its kin, whose line above, past a `NOLINTNEXTLINE` or a
  *   `clang-format` switch, is no comment of its own: a line that starts with
  *   `//`, or with a star or the opening of a block, as a block's lines do.
@@ -92,16 +92,16 @@ class TestFileCheck : public clang::tidy::ClangTidyCheck {
     unsigned begin;
     std::string suite;
   };
-  // An instance of a parameterized or typed suite, by the offsets of its
-  // macro in the main file, and the suite.
-  struct Instance {
+  // A macro of a parameterized or typed suite, as an instance or the list of
+  // types, by the offsets of its expansion in the main file, and the suite.
+  struct SuiteMacro {
     unsigned begin;
     unsigned end;
     std::string suite;
   };
   // The tests in the main file, in their order there.
   std::vector<Test> tests_;
-  std::vector<Instance> instances_;
+  std::vector<SuiteMacro> suites_;
   // The offset in the main file of the end of each test's body.
   std::vector<unsigned> bodies_;
   // The offsets in the main file at which each declaration is named.

@@ -20,6 +20,9 @@ class ScaleTest : public ::testing::TestWithParam<int> {};
 template <typename T>
 class WidthTest : public ::testing::Test {};
 
+template <typename T>
+class SizeTest : public ::testing::Test {};
+
 }  // namespace demo
 
 #endif  // TESTS_TIDY_MODULE_TEST_FILE_TEST_UNIT_SUPPORT_H_

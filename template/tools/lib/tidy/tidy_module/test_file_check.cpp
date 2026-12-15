@@ -260,7 +260,7 @@ void TestFileCheck::onEndOfTranslationUnit() {
   unit_ = nullptr;
   expansions_.clear();
   tests_.clear();
-  instances_.clear();
+  suites_.clear();
   bodies_.clear();
   uses_.clear();
 }
@@ -275,9 +275,12 @@ void TestFileCheck::Expanded(clang::Token const& name,
   expansions_.insert(location.getRawEncoding());
   llvm::StringRef const macro{name.getIdentifierInfo()->getName()};
   unsigned const offset{source_manager_->getFileOffset(location)};
-  if (macro.starts_with("INSTANTIATE_") && arguments.size() >= 2U) {
-    instances_.push_back(Instance{offset, source_manager_->getFileOffset(end),
-                                  arguments[1].str()});
+  // A macro of a suite names its suite first, but an instance, which names
+  // its prefix first.
+  size_t const suite{macro.starts_with("INSTANTIATE_") ? 1U : 0U};
+  if (llvm::is_contained(kSuiteMacros, macro) && suite < arguments.size()) {
+    suites_.push_back(SuiteMacro{offset, source_manager_->getFileOffset(end),
+                                 arguments[suite].str()});
   }
   if (IsTest(macro)) {
     tests_.push_back(
@@ -390,8 +393,8 @@ bool TestFileCheck::UsedByOneTest(clang::Decl const& declaration) const {
   clang::SourceManager const& sources{*source_manager_};
   unsigned const start{sources.getFileOffset(
       sources.getExpansionLoc(declaration.getBeginLoc()))};
-  unsigned const last{
-      sources.getFileOffset(sources.getExpansionLoc(declaration.getEndLoc()))};
+  unsigned const last{sources.getFileOffset(
+      sources.getExpansionRange(declaration.getEndLoc()).getEnd())};
   // The test right below the declaration, the end of its body, and the test
   // after it.
   auto const below{std::upper_bound(
@@ -410,19 +413,18 @@ bool TestFileCheck::UsedByOneTest(clang::Decl const& declaration) const {
   unsigned const next{below + 1 == tests_.end()
                           ? std::numeric_limits<unsigned>::max()
                           : (below + 1)->begin};
-  // A use serves that test: from the end of the declaration to the end of the
-  // test's body, as a constant that a type above the test takes, or in an
-  // instance of the test's own suite between it and the next test, as the
-  // table of cases of a parameterized suite.
+  // A use serves that test from the end of the declaration to the end of the
+  // test's body, as a constant that a type above the test takes; a use in a
+  // macro of a suite, as the table of cases its instances take, only where
+  // that is the test's own suite, before the next test.
   auto const serves{[this, last, below, body, next](unsigned offset) {
-    bool const in_test{offset > last && offset <= *body};
-    bool const in_instance{llvm::any_of(
-        instances_, [below, body, next, offset](Instance const& instance) {
-          return !below->suite.empty() && instance.suite == below->suite &&
-                 instance.begin > *body && instance.begin < next &&
-                 offset >= instance.begin && offset <= instance.end;
-        })};
-    return in_test || in_instance;
+    auto const macro{llvm::find_if(suites_, [offset](SuiteMacro const& suite) {
+      return offset >= suite.begin && offset <= suite.end;
+    })};
+    return macro == suites_.end()
+               ? offset > last && offset <= *body
+               : !below->suite.empty() && macro->suite == below->suite &&
+                     macro->begin > last && macro->begin < next;
   }};
   // A use within the declaration itself, as a recursion or a member that
   // names another, is no use by a test.
