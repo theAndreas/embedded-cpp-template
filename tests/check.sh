@@ -681,7 +681,8 @@ main() {
   add_submodule
   if [[ " ${checks[*]} " =~ \ (tidy|headers|examples|self-check)\  ]]; then
     remove_submodule
-    make setup >/dev/null
+    # Without a terminal, so that grim asks no consent to arm a hook for the demo: it skips them.
+    make setup </dev/null >/dev/null
     if [[ ! -f "${SUBMODULE_PATH}/${SUBMODULE_FILE}" ]]; then
       err "make setup left the submodule ${SUBMODULE_PATH} empty."
       failed+=("setup-submodule")
@@ -697,7 +698,7 @@ main() {
     git -C "${SUBMODULE_PATH}" -c user.name=template -c user.email=template@localhost commit \
       --quiet --all --message "A change"
     git -C "${SUBMODULE_PATH}" submodule deinit --quiet --force "${NESTED_PATH}"
-    make setup >/dev/null
+    make setup </dev/null >/dev/null
     local branch
     branch="$(git -C "${SUBMODULE_PATH}" branch --show-current)"
     if [[ "${branch}" != work ]]; then

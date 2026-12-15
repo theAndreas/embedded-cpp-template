@@ -109,6 +109,7 @@ what the template brings for an agent to do it.
 | Id | Item | Status |
 |---|---|---|
 | A-1 | A review before every pull request of new behaviour, by a reviewer who has not seen how the change came about: `AGENTS.md` asks for it under "Done", and `grimoire.toml` declares the reviewer, `fresh-reviewer` of the skill `implementation-loop`, which holds the change against `AGENTS.md` and `docs/` once the loop's checks have passed; it replaced the agent `code-reviewer` the template carried, which ran `make check` again in every round. Utl's pull requests of `variant`, #86 to #88, went in with `make check` alone | done |
+| A-2 | No AI attribution in a project's commits, pull requests, comments and issues: `AGENTS.md` says so for every agent, and `grimoire.toml` declares the rule `no-ai-attribution` and its hook `no-ai-attribution-guard` of agent-skills, which denies such a commit or write in Claude Code once a clone's user consented | done |
 
 ## Ideas, not yet decided
 
