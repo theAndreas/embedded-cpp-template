@@ -25,6 +25,12 @@ struct Types {};
 template <typename T>
 struct Values {};
 
+// The values of a parameterized suite from an array, as a table of cases.
+template <typename T, unsigned long N>
+Values<T> ValuesIn(T const (&/*values*/)[N]) {
+  return Values<T>{};
+}
+
 }  // namespace testing
 
 #define GTEST_TEST_(suite, name, parent)               \
@@ -40,12 +46,13 @@ struct Values {};
 #define TEST_F(fixture, name) GTEST_TEST_(fixture, name, fixture)
 #define TEST_P(fixture, name) GTEST_TEST_(fixture, name, fixture)
 
-#define GTEST_INSTANTIATE_(prefix, suite) \
-  int const prefix##_##suite##_instantiated_ { 0 }
+// Its values are used, as GoogleTest's generator uses them.
+#define GTEST_INSTANTIATE_(prefix, suite, ...) \
+  auto const prefix##_##suite##_instantiated_ = __VA_ARGS__
 #define INSTANTIATE_TEST_SUITE_P(prefix, suite, ...) \
-  GTEST_INSTANTIATE_(prefix, suite)
+  GTEST_INSTANTIATE_(prefix, suite, __VA_ARGS__)
 #define INSTANTIATE_TEST_CASE_P(prefix, suite, ...) \
-  GTEST_INSTANTIATE_(prefix, suite)
+  GTEST_INSTANTIATE_(prefix, suite, __VA_ARGS__)
 
 // A typed suite: the list of its types by a typedef, and each test a class
 // template over them, its body a member defined after the macro.

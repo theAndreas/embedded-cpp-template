@@ -3,12 +3,17 @@
 
 #include "test_file_check.h"
 
+#include <algorithm>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
 
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclCXX.h"
+#include "clang/AST/DeclTemplate.h"
+#include "clang/AST/ExprCXX.h"
+#include "clang/AST/TypeLoc.h"
 #include "clang/ASTMatchers/ASTMatchFinder.h"
 #include "clang/ASTMatchers/ASTMatchers.h"
 #include "clang/Basic/SourceManager.h"
@@ -50,6 +55,55 @@ constexpr llvm::StringRef kEmptyWords[]{"Test", "Tests", "Works", "Correct",
                                         "Correctly"};
 
 bool IsTest(llvm::StringRef macro) { return llvm::is_contained(kTests, macro); }
+
+// The declaration that stands for `declaration` in its uses: a template for
+// its pattern and for what is instantiated of it, each declaration for its
+// first, so that a use of a template and the template meet.
+clang::Decl const* Key(clang::Decl const* declaration) {
+  if (auto const* const pattern =
+          llvm::dyn_cast<clang::TemplateDecl>(declaration)) {
+    declaration = pattern->getTemplatedDecl();
+  } else if (auto const* const function =
+                 llvm::dyn_cast<clang::FunctionDecl>(declaration)) {
+    if (clang::FunctionTemplateDecl const* const primary{
+            function->getPrimaryTemplate()}) {
+      declaration = primary->getTemplatedDecl();
+    }
+  } else if (auto const* const record =
+                 llvm::dyn_cast<clang::ClassTemplateSpecializationDecl>(
+                     declaration)) {
+    if (!record->isExplicitSpecialization()) {
+      declaration = record->getSpecializedTemplate()->getTemplatedDecl();
+    }
+  } else if (auto const* const variable =
+                 llvm::dyn_cast<clang::VarTemplateSpecializationDecl>(
+                     declaration)) {
+    if (!variable->isExplicitSpecialization()) {
+      declaration = variable->getSpecializedTemplate()->getTemplatedDecl();
+    }
+  } else {
+    // Any other declaration stands for itself.
+  }
+  return declaration == nullptr ? nullptr : declaration->getCanonicalDecl();
+}
+
+// The declaration a type names, or none for a type that names none of its
+// own, as a pointer, whose pointee is a TypeLoc of its own, or a builtin.
+clang::Decl const* Named(clang::TypeLoc const& type) {
+  clang::UnqualTypeLoc const unqualified{type.getUnqualifiedLoc()};
+  clang::Decl const* named{nullptr};
+  if (auto const tag = unqualified.getAs<clang::TagTypeLoc>()) {
+    named = tag.getDecl();
+  } else if (auto const alias = unqualified.getAs<clang::TypedefTypeLoc>()) {
+    named = alias.getDecl();
+  } else if (auto const specialization =
+                 unqualified.getAs<clang::TemplateSpecializationTypeLoc>()) {
+    named = specialization.getTypePtr()->getTemplateName().getAsTemplateDecl();
+  } else {
+    // A type of any other kind names no declaration of its own.
+  }
+  return named;
+}
 
 // Whether `name`, in camel case, has one of kEmptyWords as a word of its own:
 // "IsTestable" has none, "TestsTheEdge" has one.
@@ -117,8 +171,21 @@ void TestFileCheck::registerPPCallbacks(
 }
 
 void TestFileCheck::registerMatchers(clang::ast_matchers::MatchFinder* finder) {
-  finder->addMatcher(clang::ast_matchers::translationUnitDecl().bind("unit"),
-                     this);
+  using clang::ast_matchers::declRefExpr;
+  using clang::ast_matchers::isExpansionInMainFile;
+  using clang::ast_matchers::memberExpr;
+  using clang::ast_matchers::translationUnitDecl;
+  using clang::ast_matchers::typeLoc;
+  using clang::ast_matchers::unresolvedLookupExpr;
+  finder->addMatcher(translationUnitDecl().bind("unit"), this);
+  // What the main file names, to tell a declaration one test alone uses: a
+  // function, a variable or a constant; a member; a type; a call in a
+  // template whose overload is chosen where it is instantiated.
+  finder->addMatcher(declRefExpr(isExpansionInMainFile()).bind("ref"), this);
+  finder->addMatcher(memberExpr(isExpansionInMainFile()).bind("member"), this);
+  finder->addMatcher(typeLoc(isExpansionInMainFile()).bind("type"), this);
+  finder->addMatcher(
+      unresolvedLookupExpr(isExpansionInMainFile()).bind("lookup"), this);
 }
 
 void TestFileCheck::check(
@@ -126,9 +193,37 @@ void TestFileCheck::check(
   if (!IsTestFile()) {
     return;
   }
-  auto const* const unit{
-      result.Nodes.getNodeAs<clang::TranslationUnitDecl>("unit")};
-  CheckDeclarations(*unit);
+  auto const& nodes{result.Nodes};
+  if (auto const* const unit =
+          nodes.getNodeAs<clang::TranslationUnitDecl>("unit")) {
+    // Its declarations are checked at its end, when all uses are known.
+    unit_ = unit;
+  } else if (auto const* const ref =
+                 nodes.getNodeAs<clang::DeclRefExpr>("ref")) {
+    Used(ref->getLocation(), ref->getDecl());
+  } else if (auto const* const member =
+                 nodes.getNodeAs<clang::MemberExpr>("member")) {
+    Used(member->getMemberLoc(), member->getMemberDecl());
+  } else if (auto const* const type = nodes.getNodeAs<clang::TypeLoc>("type")) {
+    Used(type->getBeginLoc(), Named(*type));
+  } else if (auto const* const lookup =
+                 nodes.getNodeAs<clang::UnresolvedLookupExpr>("lookup")) {
+    for (clang::NamedDecl const* const candidate : lookup->decls()) {
+      Used(lookup->getNameLoc(), candidate);
+    }
+  } else {
+    // Every matcher binds one of the above.
+  }
+}
+
+void TestFileCheck::onEndOfTranslationUnit() {
+  if (unit_ != nullptr && IsTestFile()) {
+    CheckDeclarations(*unit_);
+  }
+  unit_ = nullptr;
+  expansions_.clear();
+  tests_.clear();
+  uses_.clear();
 }
 
 void TestFileCheck::Expanded(clang::Token const& name,
@@ -140,6 +235,7 @@ void TestFileCheck::Expanded(clang::Token const& name,
   expansions_.insert(location.getRawEncoding());
   llvm::StringRef const macro{name.getIdentifierInfo()->getName()};
   if (IsTest(macro)) {
+    tests_.push_back(source_manager_->getFileOffset(location));
     CheckComment(location);
     if (arguments.size() == 2U) {
       CheckName(location, arguments[0], arguments[1]);
@@ -212,6 +308,48 @@ void TestFileCheck::CheckName(clang::SourceLocation test, llvm::StringRef suite,
   }
 }
 
+void TestFileCheck::Used(clang::SourceLocation location,
+                         clang::Decl const* declaration) {
+  clang::SourceManager const& sources{*source_manager_};
+  clang::SourceLocation const written{sources.getFileLoc(location)};
+  if (!sources.isWrittenInMainFile(written)) {
+    return;
+  }
+  unsigned const offset{sources.getFileOffset(written)};
+  // A member is a use of its class too, as an enumerator is of its
+  // enumeration: a class used by another test only through a member of it
+  // is used there all the same.
+  while (declaration != nullptr) {
+    clang::Decl const* const key{Key(declaration)};
+    if (key != nullptr) {
+      uses_[key].push_back(offset);
+    }
+    declaration = llvm::dyn_cast<clang::TagDecl>(declaration->getDeclContext());
+  }
+}
+
+bool TestFileCheck::UsedByOneTest(clang::Decl const& declaration) const {
+  clang::SourceManager const& sources{*source_manager_};
+  unsigned const start{sources.getFileOffset(
+      sources.getExpansionLoc(declaration.getBeginLoc()))};
+  // The test right below the declaration, and the one after it, up to which
+  // the first reaches.
+  auto const below{std::upper_bound(tests_.begin(), tests_.end(), start)};
+  if (below == tests_.end()) {
+    return false;
+  }
+  unsigned const end{below + 1 == tests_.end()
+                         ? std::numeric_limits<unsigned>::max()
+                         : *(below + 1)};
+  auto const found{uses_.find(Key(&declaration))};
+  // What lies between it and that test, as a constant a type above the test
+  // takes, serves that test as well; a use after it serves another.
+  return found != uses_.end() && !found->second.empty() &&
+         llvm::all_of(found->second, [start, end](unsigned offset) {
+           return offset > start && offset < end;
+         });
+}
+
 void TestFileCheck::CheckDeclarations(clang::DeclContext const& context) {
   clang::SourceManager const& sources{*source_manager_};
   for (clang::Decl const* const declaration : context.decls()) {
@@ -241,7 +379,7 @@ void TestFileCheck::CheckDeclarations(clang::DeclContext const& context) {
         llvm::isa<clang::EmptyDecl>(declaration)};
     bool const by_google_test{location.isMacroID() &&
                               expansions_.contains(expansion.getRawEncoding())};
-    if (declares_nothing || by_google_test) {
+    if (declares_nothing || by_google_test || UsedByOneTest(*declaration)) {
       continue;
     }
     if (llvm::isa<clang::StaticAssertDecl>(declaration)) {
@@ -256,9 +394,10 @@ void TestFileCheck::CheckDeclarations(clang::DeclContext const& context) {
       what = "'" + named->getNameAsString() + "'";
     }
     diag(expansion,
-         "%0 declared beside the tests: a test file holds only its tests, and "
-         "its fixture and helpers lie in a header of test/support/fixtures/ "
-         "(testing.md TS-36)")
+         "%0 declared beside the tests: a test file holds only its tests, its "
+         "fixture and helpers lie in a header of test/support/fixtures/, and "
+         "what one test alone uses but cannot declare in its body stands "
+         "right above that test (testing.md TS-36)")
         << what;
   }
 }

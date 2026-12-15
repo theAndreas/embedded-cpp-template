@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "clang-tidy/ClangTidyCheck.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseSet.h"
 
 namespace house {
@@ -22,9 +23,12 @@ namespace house {
  * TS-33. Reported in it:
  * - a declaration at namespace scope that no macro of GoogleTest makes, as a
  *   fixture, a helper function, a constant or a `static_assert`: the fixture
- *   and helpers of a test file lie in a header of `test/support/fixtures/`. A using-declaration, a using-directive, a
- *   namespace alias and a type alias pass, as they name what is declared
- *   elsewhere.
+ *   and helpers of a test file lie in a header of `test/support/fixtures/`. A
+ *   using-declaration, a using-directive, a namespace alias and a type alias
+ *   pass, as they name what is declared elsewhere. So does a declaration that
+ *   one test alone uses, the test right below it: one named in the file only
+ *   between its own start and the next test but one. Whether it could have
+ *   stood in the test's body is left to review.
  * - a test, `TEST` and its kin, whose line above, past a `NOLINTNEXTLINE` or a
  *   `clang-format` switch, is no comment of its own: a line that starts with
  *   `//`, or with a star or the opening of a block, as a block's lines do.
@@ -47,6 +51,7 @@ class TestFileCheck : public clang::tidy::ClangTidyCheck {
   void registerMatchers(clang::ast_matchers::MatchFinder* finder) override;
   void check(
       clang::ast_matchers::MatchFinder::MatchResult const& result) override;
+  void onEndOfTranslationUnit() override;
 
   /*!
    * \brief Notes a macro of GoogleTest expanded in the main file at `name`,
@@ -67,11 +72,21 @@ class TestFileCheck : public clang::tidy::ClangTidyCheck {
   // Reports each declaration below `context` that no macro of GoogleTest made,
   // into its namespaces.
   void CheckDeclarations(clang::DeclContext const& context);
+  // Notes that the main file names `declaration` at `location`, and so the
+  // classes and enumerations it is a member of.
+  void Used(clang::SourceLocation location, clang::Decl const* declaration);
+  // Whether one test alone uses `declaration`, the test right below it.
+  bool UsedByOneTest(clang::Decl const& declaration) const;
 
   clang::SourceManager const* source_manager_{nullptr};
+  clang::TranslationUnitDecl const* unit_{nullptr};
   // Where each macro of GoogleTest was expanded in the main file, by the
   // location of its name: what such a macro declares has its expansion there.
   llvm::DenseSet<clang::SourceLocation::UIntTy> expansions_;
+  // The offset in the main file of each test, in their order there.
+  std::vector<unsigned> tests_;
+  // The offsets in the main file at which each declaration is named.
+  llvm::DenseMap<clang::Decl const*, std::vector<unsigned>> uses_;
 };
 
 }  // namespace house
