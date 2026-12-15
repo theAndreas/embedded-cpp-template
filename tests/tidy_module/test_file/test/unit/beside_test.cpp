@@ -36,6 +36,7 @@ TEST(ThriceTest, TakesALocalConstant) {
   EXPECT_EQ(Same(Thrice(kValue)), 6);
   EXPECT_TRUE(Mode::kOn != Mode::kOff);
   EXPECT_EQ(Doubler{}.Twice(kValue), 4);
+  EXPECT_TRUE(kValue < kLimit);
 }
 
 }  // namespace
