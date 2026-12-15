@@ -389,8 +389,9 @@ TEST(MisplacedTest, IsNeverBuilt) { EXPECT_TRUE(true); }
 
 }  // namespace'
 readonly MISPLACED_FINDING='A test outside test/unit/, test/multi_unit/ and test/component/'
-# A test file with a helper beside its tests and a test without its comment: make tidy has to
-# report each (testing.md TS-36, TS-38).
+# A test file with a helper beside its tests, which two tests share, and a test without its
+# comment: make tidy has to report each (testing.md TS-36, TS-38). A helper of one test alone may
+# stand above it.
 readonly HELPER_TEST='// Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -401,6 +402,9 @@ namespace {
 int Twice(int value) { return value * 2; }
 
 TEST(HelperTest, DoublesAValue) { EXPECT_EQ(Twice(2), 4); }
+
+// Doubles zero, with the helper of the test above.
+TEST(HelperTest, DoublesZero) { EXPECT_EQ(Twice(0), 0); }
 
 }  // namespace'
 readonly HELPER_FINDINGS=("helper_test.cpp:[0-9:]+ (warning|error): 'Twice' declared beside the tests"
