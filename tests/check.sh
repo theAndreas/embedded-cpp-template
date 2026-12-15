@@ -376,6 +376,38 @@ TEST(ElapsedTimeTest, MeasuresASpanAcrossTheOverflow) {
 }
 
 }  // namespace'
+# A parameterized test whose cases have names (testing.md TS-14): CTest has to show them, not the
+# bytes of the struct, which NO_PRETTY_VALUES of add_host_tests() is for.
+readonly NAMED_CASES_TEST='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <gtest/gtest.h>
+#include <stdint.h>
+
+namespace {
+
+// A value and its double, with the name of the case.
+struct DoubleCase {
+  char const* name;
+  uint32_t value;
+  uint32_t expected;
+};
+
+class DoubleTest : public ::testing::TestWithParam<DoubleCase> {};
+
+INSTANTIATE_TEST_SUITE_P(Values, DoubleTest,
+                         ::testing::Values(DoubleCase{"Zero", 0u, 0u},
+                                           DoubleCase{"One", 1u, 2u}),
+                         [](auto const& double_case) {
+                           return double_case.param.name;
+                         });
+
+// Tests the value that doubling leaves as it is, and one it changes.
+TEST_P(DoubleTest, IsTwiceTheValue) {
+  EXPECT_EQ(GetParam().value * 2u, GetParam().expected);
+}
+
+}  // namespace'
 # A test that lies in no level, which no program would build: make tests has to fail on it.
 readonly MISPLACED_TEST='// Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -653,6 +685,7 @@ main() {
   mkdir -p test/support/fixtures/unit
   echo "${ENUM_CAST_FIXTURE}" > test/support/fixtures/unit/enum_cast_fixture.h
   echo "${ENUM_CAST_TEST}" > test/unit/enum_cast_test.cpp
+  echo "${NAMED_CASES_TEST}" > test/unit/double_test.cpp
   mkdir -p test/support/fakes test/unit/support/fakes test/component
   echo "${CLOCK_FAKE_HEADER}" > test/support/fakes/ClockFake.h
   echo "${CLOCK_FAKE_SOURCE}" > test/support/fakes/ClockFake.cpp
@@ -737,6 +770,12 @@ main() {
       err "${output}"
       err "make tests built no program of the component level, or no shuffled run."
       failed+=("tests-levels")
+    fi
+    echo "=== tests, the cases of a parameterized test by their names"
+    if ! grep -q 'default/unit/Values/DoubleTest.IsTwiceTheValue/One$' <<< "${output}"; then
+      err "${output}"
+      err "make tests named the cases of test/unit/double_test.cpp otherwise than the test does."
+      failed+=("tests-case-names")
     fi
     echo "=== tests, a test that lies in no level"
     echo "${MISPLACED_TEST}" > test/misplaced_test.cpp

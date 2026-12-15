@@ -117,7 +117,8 @@ function(add_variant name)
   target_link_options({{ namespace }}_${name} ${scope} ${CHECK_INSTRUMENT})
 {%- endif %}
 
-  add_host_tests(VARIANT ${name} LIBRARY {{ namespace }}_${name} FEATURE ${test_standard})
+  add_host_tests(VARIANT ${name} LIBRARY {{ namespace }}_${name} FEATURE ${test_standard}
+                 NO_PRETTY_VALUES)
 endfunction()
 
 add_variant(default)
