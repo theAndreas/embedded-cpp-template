@@ -62,10 +62,11 @@ one. Commit before an update, review the diff after it, and run `make check`.
 - **The template's**: the configuration, the `Makefile`, `tools/` except `project.sh` and
   `project.mk`, `cmake/checks.cmake` and the toolchain files of `cmake/toolchains/`,
   `pyproject.toml` and `uv.lock`, the workflows and actions in `.github/`, the dev container,
-  `AGENTS.md`, `grimoire.toml` and `grimoire.lock`, which declare the review agent, and `docs/`. An update brings
-  every change to them. A project may still change one: add its own exceptions at the end of a
-  list in `.clang-tidy`, with the reason, and the merge keeps them. A job of its own goes into a
-  workflow of its own.
+  `AGENTS.md`, `grimoire.toml` and `grimoire.lock`, which declare the review agent and the rule
+  against AI attribution with its hook, `opencode.json`, which loads that rule for OpenCode, and
+  `docs/`. An update brings every change to them. A project may still change one: add its own
+  exceptions at the end of a list in `.clang-tidy`, with the reason, and the merge keeps them. A job
+  of its own goes into a workflow of its own.
 - **The project's**, never touched by an update: `README.md`, `CMakeLists.txt`,
   `library.properties`, `library.json` and `extras/platformio/platformio.ini`, `Doxyfile.project`, `.devcontainer/apt-packages.txt`, `tools/project.sh`,
   `tools/project.mk` and `CHANGELOG.md`, written where they do not exist yet, and `tools/stack.toml` with its `tools/stack_cuts.txt`, which the template does not write; and the starting point of a new
