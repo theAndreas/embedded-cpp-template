@@ -4,6 +4,16 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.31.1
+
+Two tools of the dev container at their newest releases a week old, from the template's workflow
+Pins. A patch version: the Dockerfile changes, the next build of the dev container installs them,
+and a project's CI, which reads their versions from the Dockerfile, takes them on its next run.
+
+- **arduino-cli 1.6.0** in place of 1.5.1.
+- **uv 0.13.13** in place of 0.12.0. Where uv needs a Python and finds none, it now downloads
+  3.15 rather than 3.14; CI keeps 3.14, and the tools' environment asks for 3.12 or later.
+
 ## v0.31.0
 
 What a test may keep beside it, what it fakes and how its files are named are each said once in
