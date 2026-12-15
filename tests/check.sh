@@ -790,6 +790,18 @@ main() {
     fi
     rm test/misplaced_test.cpp
   fi
+  if [[ " ${checks[*]} " =~ \ sanitize\  ]]; then
+    local output
+    echo "=== sanitize, each program as a whole, not its tests one by one"
+    if ! output="$(ctest --preset ci-sanitize -N 2>&1)" ||
+      ! grep -q 'default/unit/shuffled' <<< "${output}" ||
+      ! grep -q 'default/component/shuffled' <<< "${output}" ||
+      grep -q 'default/unit/ClockFakeTest' <<< "${output}"; then
+      err "${output}"
+      err "make sanitize left out the shuffled run of a program, or ran its tests one by one as well."
+      failed+=("sanitize-shuffled")
+    fi
+  fi
   if [[ " ${checks[*]} " =~ \ tidy\  ]]; then
     echo "=== tidy, a test file with a helper and a test without its comment"
     echo "${HELPER_TEST}" > test/unit/helper_test.cpp
