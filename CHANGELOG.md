@@ -4,6 +4,34 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.32.0
+
+A project's agents name no AI agent as author or helper: not in a commit, as a co-author trailer,
+a "Generated with" line or the git identity, and not in a pull request, a review, an issue or a
+release. AGENTS.md says so for every agent. `grimoire.toml` declares the rule
+`no-ai-attribution`, which `make setup` installs for the clients that host rules, and its hook
+`no-ai-attribution-guard`, which denies such a commit or write in Claude Code. grim arms the hook
+only in a clone whose user consented: `make setup` asks in a terminal until the user agrees, or
+`grim consent allow` and `make setup` again. `opencode.json` loads the rules grim writes for
+OpenCode, and `.gitignore` leaves out `.claude/settings.local.json`, where grim registers the hook.
+
+On the update: run `make setup`, and consent where you want the hook. A project with an
+`opencode.json` of its own keeps its file where the update marks a conflict, and adds
+`.opencode/rules/*.md` to its `instructions`.
+
+`add_host_tests()` takes the option `NO_PRETTY_VALUES`, with which CTest names the case of a
+parameterized test as the test does.
+
+- **Cases by their names in CTest:** CMake puts the value of the parameter, as GoogleTest prints it,
+  in place of the case's name, for a struct its bytes: `.../16-byte object <40-00 ...>` rather than
+  `.../One`. The addresses its pointers hold are among them and may change with every build. With
+  `NO_PRETTY_VALUES`, the option of `gtest_discover_tests()`, the names stay. A new project's
+  `CMakeLists.txt` passes it, as testing.md TS-14 gives each case a name.
+
+On the update: a project whose parameterized tests name their cases adds `NO_PRETTY_VALUES` to its
+calls of `add_host_tests()`; without it nothing changes. One that handed it on through `PROPERTIES`
+takes it out there.
+
 ## v0.31.2
 
 `make tidy` reads the ESP32-S3's files again with the Arduino core 4.0. On the update: a project
