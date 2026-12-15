@@ -4,6 +4,41 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.31.0
+
+What a test may keep beside it, what it fakes and how its files are named are each said once in
+testing.md, and the words for what stands in for the real thing are defined. A project has
+nothing to do on the update.
+
+- **What one test alone uses stands right above it** (TS-36): a template or the table of cases of
+  a parameterized suite of one test, which its body cannot hold, rather than in its fixture
+  header, so that the test is read without a second file open (TS-40). What its body can hold
+  stays in its body. `house-test-file` lets such a declaration pass when the file names it,
+  outside the declaration itself, only up to the end of the body of the test right below it, or
+  in a macro of that test's own suite before the next test. A declaration that another test uses
+  as well, through an alias or a member too, one above another test than the one that uses it,
+  and one that nothing uses are reported as before; an overloaded operator and a `PrintTo()`
+  always, as GoogleTest calls them from its own templates, where the check sees no use. Left to
+  review: whether the body could have held the declaration, and a type that the list of a typed
+  suite names through an alias, which the check does not follow.
+- **What a unit test fakes** is one rule, not two (TS-34 as TS-41): each part of the code as it
+  is, a class with a state of its own too, and a fake only for the clock, the hardware or a
+  memory beyond the RAM, as an EEPROM. For an Arduino project the mock of the core stands in at
+  every level, as the code calls the core directly; a fake stands only for what the code is
+  handed.
+- **The words for what stands in**: a stub gives set answers, a fake works as the real thing in
+  a simpler way, a spy records what the code did to it, and a mock expects calls given
+  beforehand, which the rules do not use. The mock of the Arduino core is by these words a fake
+  and a spy, and keeps its name (TS-20).
+- **The cases of `test/compile_fail/` and `test/compile_warn/`** are named after the misuse each
+  shows, in the form of what it misuses, as the file's name is that of its test in CTest:
+  `BitOfBool.cpp` for a class, `dropped_result.cpp` for a family of functions or a macro (TS-5).
+  The template's cases already are.
+
+On the update, a declaration moved into a fixture header only because one test needs it can move
+back above that test, and a unit test that fakes a part of the code without time or hardware can
+use the real part, each when it is next touched.
+
 ## v0.30.0
 
 The tests on the host lie at three levels, each test file holds its tests alone, and each test
