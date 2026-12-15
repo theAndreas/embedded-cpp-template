@@ -4,6 +4,7 @@
 #ifndef TOOLS_TIDY_MODULE_TEST_FILE_CHECK_H_
 #define TOOLS_TIDY_MODULE_TEST_FILE_CHECK_H_
 
+#include <string>
 #include <vector>
 
 #include "clang-tidy/ClangTidyCheck.h"
@@ -26,9 +27,12 @@ namespace house {
  *   and helpers of a test file lie in a header of `test/support/fixtures/`. A
  *   using-declaration, a using-directive, a namespace alias and a type alias
  *   pass, as they name what is declared elsewhere. So does a declaration that
- *   one test alone uses, the test right below it: one named in the file only
- *   between its own start and the next test but one. Whether it could have
- *   stood in the test's body is left to review.
+ *   one test alone uses, the test right below it: one named outside itself
+ *   only up to the end of that test's body, or in an instance of that test's
+ *   suite before the next test. An overloaded operator and a `PrintTo()` do
+ *   not pass, as GoogleTest calls them from its own templates, where a use is
+ *   not seen. Whether the declaration could have stood in the test's body is
+ *   left to review.
  * - a test, `TEST` and its kin, whose line above, past a `NOLINTNEXTLINE` or a
  *   `clang-format` switch, is no comment of its own: a line that starts with
  *   `//`, or with a star or the opening of a block, as a block's lines do.
@@ -54,11 +58,11 @@ class TestFileCheck : public clang::tidy::ClangTidyCheck {
   void onEndOfTranslationUnit() override;
 
   /*!
-   * \brief Notes a macro of GoogleTest expanded in the main file at `name`,
-   *        with the identifiers of its arguments, one per argument, empty
-   *        where an argument is not a single identifier.
+   * \brief Notes a macro of GoogleTest expanded in the main file at `name`
+   *        up to `end`, with the identifiers of its arguments, one per
+   *        argument, empty where an argument is not a single identifier.
    */
-  void Expanded(clang::Token const& name,
+  void Expanded(clang::Token const& name, clang::SourceLocation end,
                 std::vector<llvm::StringRef> const& arguments);
 
  private:
@@ -83,8 +87,23 @@ class TestFileCheck : public clang::tidy::ClangTidyCheck {
   // Where each macro of GoogleTest was expanded in the main file, by the
   // location of its name: what such a macro declares has its expansion there.
   llvm::DenseSet<clang::SourceLocation::UIntTy> expansions_;
-  // The offset in the main file of each test, in their order there.
-  std::vector<unsigned> tests_;
+  // A test, by the offset of its macro in the main file, and its suite.
+  struct Test {
+    unsigned begin;
+    std::string suite;
+  };
+  // An instance of a parameterized or typed suite, by the offsets of its
+  // macro in the main file, and the suite.
+  struct Instance {
+    unsigned begin;
+    unsigned end;
+    std::string suite;
+  };
+  // The tests in the main file, in their order there.
+  std::vector<Test> tests_;
+  std::vector<Instance> instances_;
+  // The offset in the main file of the end of each test's body.
+  std::vector<unsigned> bodies_;
   // The offsets in the main file at which each declaration is named.
   llvm::DenseMap<clang::Decl const*, std::vector<unsigned>> uses_;
 };

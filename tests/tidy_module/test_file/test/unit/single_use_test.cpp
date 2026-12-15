@@ -103,6 +103,91 @@ constexpr int kUnused{0};  // house: beside
 // A test that leaves the constant above it unused.
 TEST(UnusedTest, TakesNothing) { EXPECT_TRUE(true); }
 
+class Unused {  // house: beside
+ public:
+  int Get() const { return value_; }
+
+ private:
+  int value_{0};
+};
+
+int Factorial(int n) {  // house: beside
+  return (n <= 1) ? 1 : (n * Factorial(n - 1));
+}
+
+enum Level { kLow, kHigh = kLow + 1 };  // house: beside
+
+struct Node {  // house: beside
+  Node* next;
+};
+
+// A test that leaves the declarations above it unused, though each names
+// itself.
+TEST(SelfTest, TakesNothing) { EXPECT_TRUE(true); }
+
+constexpr int kChainX{1};  // house: beside
+
+// A test that leaves the constant above it to a constant after it.
+TEST(ChainTest, TakesNothing) { EXPECT_TRUE(true); }
+
+constexpr int kChainY{kChainX + 1};
+
+// A constant above it alone.
+TEST(ChainTest, TakesY) { EXPECT_EQ(kChainY, 2); }
+
+constexpr int kTable[]{1, 2};  // house: beside
+
+// A table that the instances of another suite after it take as well.
+TEST(PlainTest, ReadsTheTable) { EXPECT_EQ(kTable[0], 1); }
+
+INSTANTIATE_TEST_SUITE_P(Early, ScaleTest, ::testing::ValuesIn(kTable));
+
+// A test of the suite whose instances took the table.
+TEST_P(ScaleTest, StaysPositive) { EXPECT_TRUE(GetParam() >= 0); }
+
+struct Box {  // house: beside
+  int value;
+};
+
+using BoxAlias = Box;
+
+// A type that the test after it takes as well, by an alias.
+TEST(BoxTest, BuildsABox) { EXPECT_EQ(Box{1}.value, 1); }
+
+// The type by its alias.
+TEST(BoxTest, SizesTheAlias) { EXPECT_TRUE(sizeof(BoxAlias) > 0U); }
+
+template <typename T>
+struct Tag {};
+
+template <>
+struct Tag<int> {};
+
+template <typename T>
+struct Tag<T*> {};
+
+// A template and its specializations, which a body cannot hold, for this test
+// alone.
+TEST(TagTest, SizesTheSpecializations) {
+  EXPECT_TRUE((sizeof(Tag<int>) + sizeof(Tag<int*>) + sizeof(Tag<char>)) > 0U);
+}
+
+struct Pair {
+  int first;
+};
+
+void PrintTo(Pair const& pair, int* out) {  // house: beside
+  *out = pair.first;
+}
+
+// A printer, which GoogleTest calls from its own templates, though here only
+// this test calls it.
+TEST(PairTest, PrintsItsFirst) {
+  int out{0};
+  PrintTo(Pair{1}, &out);
+  EXPECT_EQ(out, 1);
+}
+
 constexpr int kAfterTheLast{1};  // house: beside
 
 }  // namespace
