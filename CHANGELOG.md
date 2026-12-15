@@ -4,6 +4,38 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.33.0
+
+`make sanitize` runs each test program of `add_host_tests()` as a whole rather than each of its
+tests in a process of its own, and CI runs the tests, the sanitizers and the coverage side by side.
+
+The reviewer `fresh-reviewer` runs on Sonnet in Claude Code, and AGENTS.md says what of a
+project's own notes belongs in it.
+
+- **The sanitizers without a process per test:** each process registers every test of its program
+  before it runs its one, which under the sanitizers took nearly all of the time: of MaxMatrix's
+  1500 seconds, where the same tests as a whole, in a random order and twice, took 54. The presets
+  `sanitize` and `ci-sanitize` leave out the single tests by their names,
+  `<VARIANT>/<level>/<Suite>.<Test>`. Every test still runs; but the first finding ends the run of
+  its program, so a second one shows after the first is fixed. Every other preset runs the tests one
+  by one as before, and a test a project registers itself under another prefix runs under the
+  sanitizers as before.
+- **Three jobs in `ci.yml`** in place of one: "Host tests", "Host tests under ASan and UBSan" and
+  "Coverage".
+- **`grimoire.lock` pins `fresh-reviewer` 1.2.0:** it took the model of the session before, as a rule
+  the most expensive one. For a change that needs a larger model, name it when starting the review.
+- **The project's own notes short:** every session and every review loads AGENTS.md whole, so the
+  comment above the notes asks for what most tasks need, the exceptions to a rule, and a table of
+  which document to read when; longer notes lie in documents of `docs/`.
+
+On the update: a repository whose branch protection asks for the check "Host tests" adds the two new
+ones. A project that calls `gtest_discover_tests()` itself with a prefix that ends in a level, as
+`default/unit/`, gives it another one, as `report/`: the sanitizers would leave its tests out.
+
+Run `make setup` as well, which installs the reviewer. A project whose notes have grown long
+moves them into `docs/`; the exceptions by their rule's id stay in AGENTS.md, as they count only
+there.
+
 ## v0.32.0
 
 A project's agents name no AI agent as author or helper: not in a commit, as a co-author trailer,
