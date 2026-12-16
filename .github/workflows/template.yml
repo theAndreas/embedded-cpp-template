@@ -32,19 +32,22 @@ jobs:
       matrix:
         include:
           # The template's own scripts, with the checks template/.shellcheckrc turns on and the
-          # rules of template/pyproject.toml; the indent of the Doxygen blocks; the checks of our
-          # own, which tidy builds in the project as well; that the cache of tools/tidy.sh
-          # skips clang-tidy only where the result cannot differ; that clang reads a database of
-          # a GCC cross compiler as that compiler; and how tools/lib/stack/avr_stack.py follows
-          # a call through a pointer; how tools/changelog.py gathers the entries of
-          # changelog.d/, the template's own among them; and how tools/pins.py moves a pin,
-          # against a GitHub of its own. Each against its cases.
+          # rules of template/pyproject.toml; the indent of the Doxygen blocks; the capital that
+          # starts each comment and the form of a Doxygen comment; the checks of our own, which
+          # tidy builds in the project as well; that the cache of tools/tidy.sh skips clang-tidy
+          # only where the result cannot differ; that clang reads a database of a GCC cross
+          # compiler as that compiler; and how tools/lib/stack/avr_stack.py follows a call through
+          # a pointer; how tools/changelog.py gathers the entries of changelog.d/, the template's
+          # own among them; and how tools/pins.py moves a pin, against a GitHub of its own. Each
+          # against its cases.
           - name: The template's own scripts and their cases
             run: |
               uvx --from shellcheck-py==0.11.0.1 shellcheck --enable=check-extra-masked-returns \
                 tests/check.sh
               uvx --from ruff==0.17.3 ruff check --select F,E9 tests
               tests/doc_indent.py
+              tests/comment_case.py
+              tests/doc_form.py
               tests/tidy_module.py
               tests/tidy_cache.py
               tests/clang_database.py

@@ -27,17 +27,18 @@ SCRIPT = ROOT / "template" / "tools" / "lib" / "lint" / "doc_indent.py"
 CASES = ROOT / "tests" / "doc_indent"
 
 
-def run(mode: str, file: Path, stderr: int | None = None) -> int:
+def run(mode: str, file: Path, stderr: int | None = None, script: Path = SCRIPT) -> int:
     """Runs the script on one file; returns its exit status."""
     return subprocess.run(
-        [sys.executable, str(SCRIPT), mode, str(file)],
+        [sys.executable, str(script), mode, str(file)],
         stdout=subprocess.DEVNULL,
         stderr=stderr,
         check=False,
     ).returncode
 
 
-def check_case(case: Path, work: Path) -> list[str]:
+def check_case(case: Path, work: Path, script: Path = SCRIPT) -> list[str]:
+    """Checks the script on one case: --check, --fix, and --check and --fix again."""
     expected_file = case.with_name(f"{case.stem}.expected.h")
     if not expected_file.is_file():
         expected_file = case
@@ -46,18 +47,18 @@ def check_case(case: Path, work: Path) -> list[str]:
     shutil.copyfile(case, copy)
 
     errors = []
-    status = run("--check", copy)
+    status = run("--check", copy, script=script)
     wanted = 0 if expected_file == case else 1
     if status != wanted:
         errors.append(f"{case.name}: --check ended with {status}, not {wanted}")
-    run("--fix", copy)
+    run("--fix", copy, script=script)
     if copy.read_bytes() != expected:
         errors.append(f"{case.name}: --fix does not make {expected_file.name} of it")
         return errors
-    status = run("--check", copy)
+    status = run("--check", copy, script=script)
     if status != 0:
         errors.append(f"{case.name}: --check fails on what --fix made of it")
-    run("--fix", copy)
+    run("--fix", copy, script=script)
     if copy.read_bytes() != expected:
         errors.append(f"{case.name}: a second --fix changes what the first made")
     return errors
