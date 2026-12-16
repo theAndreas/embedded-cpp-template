@@ -27,3 +27,39 @@ struct Point {
 char const* const kText{"/// not a comment, as it lies in a string"};
 
 /**/
+
+////////////////////////////////////////////////////////////////////////////////
+//////// A line of slashes, which Doxygen does not read
+
+/*******************************************************************************
+ * A banner of stars, which Doxygen does not read either.
+ ******************************************************************************/
+
+/****/
+
+void Body() {
+  /*!
+   * \brief A block inside a function, indented.
+   */
+  int local{0};
+  static_cast<void>(local);
+}
+
+/*! \cond DEMO_INTERNAL */
+/*! \endcond */
+
+/*!
+ * \brief A block with an example, in which Doxygen reads no command.
+ *
+ * \code{.py}
+ * @property
+ * /// a comment of the example
+ * \endcode
+ *
+ * \verbatim
+ * @todo as written
+ * \endverbatim
+ */
+int WithExample();
+
+char const* const kRaw{R"(/** /// @brief)"};

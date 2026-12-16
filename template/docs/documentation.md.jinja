@@ -78,8 +78,9 @@ Result<value_type> at(size_type index) const;
   "complex multi-line comment".
 - Commands start with a backslash, `\brief`, never with `@`.
 - No other form: Doxygen reads `///`, `//!` and `/**` as well, but `tools/lint.sh` reports them,
-  with `tools/lib/lint/doc_form.py`, as it does a block whose `/*!` or `*/` is not on a line of
-  its own, a line of a block without its `*`, and a command written with `@`.
+  with `tools/lib/lint/doc_form.py`, as it does a block of more than one line whose `/*!` or `*/`
+  is not on a line of its own, a line of a block without its `*`, a `/*!` behind code, a `/*!<`
+  on a line of its own, and a command written with `@`.
 - A line that continues a command starts where the text after the command starts:
 
   ```cpp

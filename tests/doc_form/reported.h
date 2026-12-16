@@ -36,3 +36,20 @@ int ninth{0}; /*!< A member comment over  <- reported
  * @brief A command written with an at sign.  <- reported
  */
 int Tenth();
+
+/*!
+ *@brief A command with no space before its at sign.  <- reported
+ */
+int Eleventh();
+
+/*!@brief A one-line block with it. */  // <- reported
+int Twelfth();
+
+int thirteenth{0}; /*! \brief A block behind code, given to what follows. */  // <- reported
+int fourteenth{0};
+
+/*!< A member comment on a line of its own, given to what stands before.  <- reported */
+
+//!TODO A marker that Doxygen reads as well.  <- reported
+
+int fifteenth{0};  ///< A member comment of three slashes.  <- reported

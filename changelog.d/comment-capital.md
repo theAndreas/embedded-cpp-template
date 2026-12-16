@@ -17,8 +17,10 @@ two, as `///`, which nothing checked.
 - **`tools/lib/lint/doc_form.py`**, run by `tools/lint.sh`, reports a Doxygen comment in another
   form than documentation.md's two, `/*! ... */` and `/*!< ... */`: a `///`, `//!` or `/**`
   comment, a block whose `/*!` or `*/` is not on a line of its own, as a brief wrapped to a
-  second line, a line of a block without its `*`, a command written with `@`. Doxygen read them
-  all, and nothing checked their form.
+  second line, a line of a block without its `*`, a `/*!` behind code or a `/*!<` on a line of
+  its own, which Doxygen gives to another declaration, a command written with `@`. Doxygen read
+  them all, and nothing checked their form. A line of slashes and a banner of stars, which
+  Doxygen does not read, pass.
 - **On the update:** run `make fmt`, then read what it changed: a name of a tool or of the code
   that reads as a word, as `simavr` or `index`, became `Simavr` or `Index`; put it in backticks
   instead. Then rewrite each Doxygen comment `make lint` reports, by hand.
