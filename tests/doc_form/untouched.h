@@ -1,0 +1,29 @@
+// The cases of doc_form.py that pass: the two forms of documentation.md, and
+// what is no Doxygen comment.
+
+#include <stdint.h>
+
+/*!
+ * \brief A block of its own form.
+ *
+ * Its details, with an address, someone@example.com, that is no command.
+ *
+ * \param value The value.
+ */
+int Compute(int value);
+
+/*! \brief A block of one line. */
+int Width();
+
+struct Point {
+  uint8_t x; /*!< A member behind its declaration. */
+};
+
+/* A plain block, which Doxygen does not read,
+   without its stars. */
+
+// A plain comment, with /// and /** inside it.
+
+char const* const kText{"/// not a comment, as it lies in a string"};
+
+/**/

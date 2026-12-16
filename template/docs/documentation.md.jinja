@@ -77,6 +77,9 @@ Result<value_type> at(size_type index) const;
   `/*! \brief ... */` stands above it, as a comment wrapped behind code is what cpplint calls a
   "complex multi-line comment".
 - Commands start with a backslash, `\brief`, never with `@`.
+- No other form: Doxygen reads `///`, `//!` and `/**` as well, but `tools/lint.sh` reports them,
+  with `tools/lib/lint/doc_form.py`, as it does a block whose `/*!` or `*/` is not on a line of
+  its own, a line of a block without its `*`, and a command written with `@`.
 - A line that continues a command starts where the text after the command starts:
 
   ```cpp
@@ -166,6 +169,9 @@ block for the file:
 - **clang-format** aligns the blocks; `tools/lint.sh --fix` applies it.
 - **`tools/lib/lint/comment_case.py`**, in `tools/lint.sh`, finds a comment that starts in lower
   case with a word of prose; `tools/lint.sh --fix` makes it a capital.
+- **`tools/lib/lint/doc_form.py`**, in `tools/lint.sh`, finds a Doxygen comment in another form
+  than the two of [The block](#the-block); it changes nothing, as `///` lines become a block by
+  hand.
 
 CI runs `tools/docs.sh` on every pull request and publishes the reference from `main`.
 
