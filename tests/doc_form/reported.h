@@ -38,6 +38,11 @@ int ninth{0}; /*!< A member comment over  <- reported
 int Tenth();
 
 /*!
+ * \brief A block whose end has a star too many.
+ * */  // <- reported
+int StrayStar();
+
+/*!
  *@brief A command with no space before its at sign.  <- reported
  */
 int Eleventh();

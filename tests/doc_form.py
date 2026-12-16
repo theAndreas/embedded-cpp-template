@@ -14,6 +14,7 @@ Usage:
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,11 +47,25 @@ def check_case(case: Path) -> list[str]:
     return errors
 
 
+def check_not_utf8() -> list[str]:
+    """A file that is not UTF-8 fails, said in a line, with no traceback."""
+    with tempfile.TemporaryDirectory() as work:
+        source = Path(work) / "latin1.h"
+        source.write_bytes(b"/// caf\xe9 au lait\n")
+        result = subprocess.run([sys.executable, str(SCRIPT), str(source)],
+                                capture_output=True, text=True, check=False)
+    if result.returncode != 1 or "not UTF-8" not in result.stdout or result.stderr:
+        return [f"a file that is not UTF-8: ended with {result.returncode}, said "
+                f"{result.stdout!r}{result.stderr!r}"]
+    return []
+
+
 def main() -> int:
     cases = sorted(CASES.glob("*.h"))
     errors = []
     for case in cases:
         errors += check_case(case)
+    errors += check_not_utf8()
     for error in errors:
         print(error, file=sys.stderr)
     if errors:

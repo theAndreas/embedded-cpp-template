@@ -31,7 +31,7 @@ import re
 import sys
 from pathlib import Path
 
-from comment_case import comments
+from comment_case import comments, read_source
 
 # A command of Doxygen written with @; not the @ of an address, someone@example.com.
 AT_COMMAND = re.compile(r'(?<![\w.%+-])@[a-z]+\b', re.ASCII)
@@ -78,7 +78,10 @@ def problems(text):
         if lines[0][1:].strip():
             found.append((start, 'the text of a block on the line of its /*!: put /*! on a '
                                  'line of its own'))
-        if lines[-1].strip():
+        if lines[-1].strip() == '*':
+            found.append((offset + len(body), "a '*' before the end of a block: put */ alone "
+                                              'on its line'))
+        elif lines[-1].strip():
             found.append((offset + len(body), 'the end of a block behind its text: put */ on a '
                                               'line of its own'))
         line_offset = offset + len(lines[0]) + 1
@@ -96,8 +99,10 @@ def main():
 
     failed = 0
     for file in arguments.files:
-        with file.open(encoding='utf-8', newline='') as source:
-            text = source.read()
+        text = read_source(file)
+        if text is None:
+            failed = 1
+            continue
         newlines = [match.start() for match in re.finditer('\n', text)]
         for offset, message in problems(text):
             line = bisect.bisect_left(newlines, offset) + 1

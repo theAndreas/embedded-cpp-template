@@ -179,6 +179,19 @@ def lower_starts(text):
     return found
 
 
+def read_source(file):
+    """The text of a source, or None, said on stdout, where it is not UTF-8: its comments are
+    not read then, and tools/lint.sh's check of ASCII names the byte (coding-style.md F-10)."""
+    # newline='': a line ends where it ends in the file, \r\n stays \r\n.
+    try:
+        with file.open(encoding='utf-8', newline='') as source:
+            return source.read()
+    except UnicodeDecodeError as error:
+        print(f'{file}: not UTF-8, byte {error.start}, so its comments are not read '
+              '(coding-style.md F-10)')
+        return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -189,9 +202,10 @@ def main():
 
     failed = 0
     for file in arguments.files:
-        # newline='': a line ends where it ends in the file, \r\n stays \r\n.
-        with file.open(encoding='utf-8', newline='') as source:
-            text = source.read()
+        text = read_source(file)
+        if text is None:
+            failed = 1
+            continue
         starts = lower_starts(text)
         if not starts:
             continue
