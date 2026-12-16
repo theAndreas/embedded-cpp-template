@@ -18,7 +18,7 @@ TEST(CommentTest, FollowsTheTestBefore) {  // house: comment
   EXPECT_TRUE(true);
 }
 
-int const kValue{0}; /* A comment behind code is not the test's. */
+int const kValue{0}; /* A comment behind code is not the test's. */ // house: beside
 TEST(CommentTest, FollowsCodeWithACommentBehindIt) {  // house: comment
   EXPECT_TRUE(kValue == 0);
 }

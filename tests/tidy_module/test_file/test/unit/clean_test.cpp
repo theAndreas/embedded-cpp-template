@@ -7,10 +7,6 @@
 namespace demo {
 namespace {
 
-using ::testing::Test;
-namespace gt = ::testing;
-using namespace demo;
-
 /*!
  * Test that a block of one sentence passes.
  */
@@ -29,7 +25,7 @@ TEST_F(CounterTest, StartsAtZero) { EXPECT_EQ(count_, 0); }
  */
 TEST_P(ScaleTest, KeepsItsSign) { EXPECT_TRUE(Twice(GetParam()) >= 0); }
 
-INSTANTIATE_TEST_SUITE_P(Positive, ScaleTest, gt::Values<int>{});
+INSTANTIATE_TEST_SUITE_P(Positive, ScaleTest, ::testing::Values<int>{});
 
 /*!
  * Test that neither Test nor Works is a word of its own in Testable and
