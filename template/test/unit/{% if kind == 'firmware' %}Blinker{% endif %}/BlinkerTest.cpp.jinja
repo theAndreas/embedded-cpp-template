@@ -9,37 +9,49 @@
 
 namespace {
 
-// Tests both edges of the first half: its first millisecond and its last.
+/*!
+ * Test that the light is on at both edges of the first half: its first
+ * millisecond and its last.
+ */
 TEST(BlinkerTest, IsOnInTheFirstHalfOfAPeriod) {
   Blinker const blinker{1000};
   EXPECT_TRUE(blinker.IsOnAt(0));
   EXPECT_TRUE(blinker.IsOnAt(499));
 }
 
-// Tests both edges of the second half: its first millisecond and its last.
+/*!
+ * Test that the light is off at both edges of the second half: its first
+ * millisecond and its last.
+ */
 TEST(BlinkerTest, IsOffInTheSecondHalf) {
   Blinker const blinker{1000};
   EXPECT_FALSE(blinker.IsOnAt(500));
   EXPECT_FALSE(blinker.IsOnAt(999));
 }
 
-// Tests the first millisecond of the second period, where the count restarts.
+/*!
+ * Test that the light is on again in the first millisecond of the second
+ * period, where the count restarts.
+ */
 TEST(BlinkerTest, IsOnAgainInTheNextPeriod) {
   Blinker const blinker{1000};
   EXPECT_TRUE(blinker.IsOnAt(1000));
 }
 
-// Tests a period of 1 ms, whose half is 0 and must not divide by it.
+/*!
+ * Test that a period of 1 ms, whose half is 0, does not divide by it and leaves
+ * the light on.
+ */
 TEST(BlinkerTest, StaysOnWithAPeriodTooShortToBlink) {
   Blinker const blinker{1};
   EXPECT_TRUE(blinker.IsOnAt(0));
   EXPECT_TRUE(blinker.IsOnAt(12345));
 }
 
-/*
- * Tests the last millisecond of the clock, after 49 days, which lies in the
- * 8589934th half of a period, an even one, and the first after it wraps to 0:
- * the light is on at both, its phase shifted, not broken.
+/*!
+ * Test that the light is on at the last millisecond of the clock, after 49
+ * days, which lies in the 8589934th half of a period, an even one, and at the
+ * first after it wraps to 0: its phase shifted, not broken.
  */
 TEST(BlinkerTest, GoesOnAcrossTheOverflowOfTheClock) {
   Blinker const blinker{1000};

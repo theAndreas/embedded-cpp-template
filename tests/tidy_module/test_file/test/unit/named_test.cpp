@@ -6,22 +6,34 @@
 
 namespace {
 
-// A suite without Test at its end.
+/*!
+ * Test that a suite without Test at its end is reported.
+ */
 TEST(Clamp, LimitsAValue) { EXPECT_TRUE(true); }  // house: suite
 
-// An underscore, which GoogleTest reserves.
+/*!
+ * Test that an underscore, which GoogleTest reserves, is reported.
+ */
 TEST(ClampTest, Limits_A_Value) { EXPECT_TRUE(true); }  // house: named
 
-// Works says nothing of what the test shows.
+/*!
+ * Test that Works, which says nothing of what a test shows, is reported.
+ */
 TEST(ClampTest, WorksForZero) { EXPECT_TRUE(true); }  // house: named
 
-// Neither does Test as a word of the name.
+/*!
+ * Test that Test as a word of the name is reported as well.
+ */
 TEST(ClampTest, TestsTheLowerBound) { EXPECT_TRUE(true); }  // house: named
 
-// Nor Correctly.
+/*!
+ * Test that Correctly is reported too.
+ */
 TEST(ClampTest, LimitsCorrectly) { EXPECT_TRUE(true); }  // house: named
 
-// A death test's suite ends in Test as well.
+/*!
+ * Test that a death test's suite, which ends in Test as well, passes.
+ */
 TEST(ClampDeathTest, StopsOnAnEmptyRange) { EXPECT_TRUE(true); }
 
 }  // namespace

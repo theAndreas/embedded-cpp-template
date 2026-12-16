@@ -26,10 +26,14 @@ T Same(T value) {  // house: beside
 
 static_assert(kLimit == 10, "the limit");  // house: beside
 
-// The test, which passes.
+/*!
+ * Test that a value triples, in a test that passes.
+ */
 TEST(ThriceTest, TriplesAValue) { EXPECT_EQ(Thrice(kLimit), 30); }
 
-// A test may declare what it needs inside itself.
+/*!
+ * Test that a test may declare what it needs inside itself.
+ */
 TEST(ThriceTest, TakesALocalConstant) {
   constexpr int kValue{2};
   static_assert(kValue == 2, "inside a test");

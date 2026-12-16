@@ -142,32 +142,42 @@ readonly PGMSPACE_TEST='// Copyright 2026 Andreas Burnickl
 
 namespace {
 
-// Tests a byte, which pgm_read_byte() reads by its address in flash.
+/*!
+ * Test that pgm_read_byte() reads a byte by its address in flash.
+ */
 TEST(PgmspaceTest, ReadsAByte) {
   static uint8_t const kByte PROGMEM{0x12u};
   EXPECT_EQ(pgm_read_byte(&kByte), 0x12u);
 }
 
-// Tests a word, both of whose bytes count.
+/*!
+ * Test that a word is read with both of its bytes.
+ */
 TEST(PgmspaceTest, ReadsAWord) {
   static uint16_t const kWord PROGMEM{0x1234u};
   EXPECT_EQ(pgm_read_word(&kWord), 0x1234u);
 }
 
-// Tests a double word, all four of whose bytes count.
+/*!
+ * Test that a double word is read with all four of its bytes.
+ */
 TEST(PgmspaceTest, ReadsADoubleWord) {
   static uint32_t const kDoubleWord PROGMEM{0x12345678u};
   EXPECT_EQ(pgm_read_dword(&kDoubleWord), 0x12345678u);
 }
 
-// Tests a pointer kept in flash to a byte kept there as well.
+/*!
+ * Test that a pointer kept in flash leads to a byte kept there as well.
+ */
 TEST(PgmspaceTest, ReadsAPointer) {
   static uint8_t const kByte PROGMEM{0x12u};
   static uint8_t const* const kPointer PROGMEM{&kByte};
   EXPECT_EQ(pgm_read_ptr(static_cast<void const*>(&kPointer)), &kByte);
 }
 
-// Tests a copy of four bytes, and that it hands back where it copied to.
+/*!
+ * Test that a copy of four bytes arrives and hands back where it copied to.
+ */
 TEST(PgmspaceTest, CopiesBytesIntoRam) {
   static uint32_t const kDoubleWord PROGMEM{0x12345678u};
   uint32_t copy{0u};
@@ -179,7 +189,10 @@ TEST(PgmspaceTest, CopiesBytesIntoRam) {
   EXPECT_EQ(copy, 0x12345678u);
 }
 
-// Tests bytes that are the same and bytes that differ in the last one alone.
+/*!
+ * Test that bytes that are the same compare equal, and bytes that differ in the
+ * last one alone do not.
+ */
 TEST(PgmspaceTest, ComparesBytesOfRamWithFlash) {
   static uint32_t const kDoubleWord PROGMEM{0x12345678u};
   uint32_t const same{0x12345678u};
@@ -191,7 +204,9 @@ TEST(PgmspaceTest, ComparesBytesOfRamWithFlash) {
   EXPECT_NE(memcmp_P(&other, &kDoubleWord, sizeof(other)), 0);
 }
 
-// Tests a text in flash, whose terminating zero does not count.
+/*!
+ * Test that the terminating zero of a text in flash does not count.
+ */
 TEST(PgmspaceTest, CountsTheCharactersOfAText) {
   static char const kText[] PROGMEM = "flash";
   // NOLINTNEXTLINE(bugprone-unsafe-functions): MISRA 21.2.2, the mock itself
@@ -266,12 +281,17 @@ readonly ENUM_CAST_TEST='// Copyright 2026 Andreas Burnickl
 namespace enum_cast {
 namespace {
 
-// Tests a value of the enum, which the switch names.
+/*!
+ * Test that a value of the enum, which the switch names, is taken.
+ */
 TEST(EnumCastTest, TakesAValueAnEnumeratorNames) {
   EXPECT_TRUE(IsNamed(Mode::kOn));
 }
 
-// Tests a value cast from a number, which no case of the switch names.
+/*!
+ * Test that a value cast from a number, which no case of the switch names, is
+ * refused.
+ */
 TEST(EnumCastTest, RefusesAValueNoEnumeratorNames) {
   EXPECT_FALSE(IsNamed(static_cast<Mode>(2)));
 }
@@ -331,13 +351,18 @@ readonly CLOCK_FAKE_TEST='// Copyright 2026 Andreas Burnickl
 namespace fakes {
 namespace {
 
-// Tests the time of a clock not yet moved, as a counter starts after reset.
+/*!
+ * Test that a clock not yet moved reads zero, as a counter starts after reset.
+ */
 TEST(ClockFakeTest, StartsAtZero) {
   ClockFake const clock;
   EXPECT_EQ(clock.Now(), 0u);
 }
 
-// Tests a move across the overflow, as a counter of 32 bits makes in 49 days.
+/*!
+ * Test that a move across the overflow wraps around, as a counter of 32 bits
+ * does in 49 days.
+ */
 TEST(ClockFakeTest, WrapsAroundAsACounterDoes) {
   ClockFake clock;
   clock.Advance(UINT32_MAX);
@@ -359,9 +384,10 @@ readonly CLOCK_COMPONENT_TEST='// Copyright 2026 Andreas Burnickl
 
 namespace {
 
-/*
- * Tests a span measured as a difference across the overflow, as
+/*!
+ * Test that a span measured as a difference across the overflow is right, as
  * coding-style.md H-2 asks.
+ *
  * - Start a millisecond before the overflow and move on by ten.
  * - Expect a span of ten, which the sum of start and span would miss.
  */
@@ -402,7 +428,9 @@ INSTANTIATE_TEST_SUITE_P(Values, DoubleTest,
                            return double_case.param.name;
                          });
 
-// Tests the value that doubling leaves as it is, and one it changes.
+/*!
+ * Test that doubling leaves one value as it is and changes another.
+ */
 TEST_P(DoubleTest, IsTwiceTheValue) {
   EXPECT_EQ(GetParam().value * 2u, GetParam().expected);
 }
@@ -416,7 +444,9 @@ readonly MISPLACED_TEST='// Copyright 2026 Andreas Burnickl
 
 namespace {
 
-// Tests nothing, as it is never built.
+/*!
+ * Test that nothing runs, as it is never built.
+ */
 TEST(MisplacedTest, IsNeverBuilt) { EXPECT_TRUE(true); }
 
 }  // namespace'
@@ -435,7 +465,9 @@ int Twice(int value) { return value * 2; }
 
 TEST(HelperTest, DoublesAValue) { EXPECT_EQ(Twice(2), 4); }
 
-// Doubles zero, with the helper of the test above.
+/*!
+ * Test that zero doubles, with the helper of the test above.
+ */
 TEST(HelperTest, DoublesZero) { EXPECT_EQ(Twice(0), 0); }
 
 }  // namespace'
@@ -522,7 +554,9 @@ readonly VOLATILE_TEST='// Copyright 2026 Andreas Burnickl
 
 namespace {
 
-// Tests an increment of a volatile, which C++20 deprecates.
+/*!
+ * Test that a volatile counts a tick by an increment, which C++20 deprecates.
+ */
 TEST(VolatileCountTest, CountsATick) {
   uint32_t volatile ticks{0u};
   ++ticks;

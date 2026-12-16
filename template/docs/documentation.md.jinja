@@ -15,6 +15,8 @@ holds for every header in `src/`.
   - One or two lines, it is a `//` comment.
   - Three lines or more, or more than one paragraph, it is a block `/* ... */`, each line
     starting with ` * `, without the `!` that would make it Doxygen's.
+- **A test's comment** is a Doxygen block of one form, whatever its length, though the
+  reference leaves it out: testing.md TS-38.
 
 A comment says what the code cannot say for itself. It does not repeat the code.
 
@@ -114,7 +116,7 @@ A function that returns nothing has no `\return`. Every parameter has its `\para
 - **Helpers {{ user }} never sees**, in a file that is otherwise documented as the API, are put
   between `/*! \cond */` and `/*! \endcond */`: Doxygen leaves them out, and they keep their
   `//` comments.
-- **Source files, tests and examples** keep `//` comments.
+- **Source files and examples** keep `//` comments; a test has its block of testing.md TS-38.
 
 ### A file
 
