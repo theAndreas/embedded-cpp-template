@@ -10,9 +10,9 @@
 namespace {{ namespace }} {
 namespace {
 
-/*
- * Tests that Discard() drops the result and not the call. That it silences
- * the warning is checked by the build itself, with warnings as errors under
+/*!
+ * Test that Discard() drops the result and not the call. That it silences the
+ * warning is checked by the build itself, with warnings as errors under
  * `make check`: where the macro is GCC's warn_unused_result, GCC warns through
  * a cast to void.
  */

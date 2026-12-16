@@ -9,7 +9,8 @@ holds for every header in `src/`.
 
 - **A Doxygen block `/*! ... */`** documents an entity for its user: what it is, how to use it,
   what it costs. It stands right above the declaration, in the header, and ends up in the
-  reference.
+  reference. A test's comment is such a block too, in the one form of testing.md TS-38, though
+  the reference leaves it out.
 - **A comment on the implementation** explains it to the next person who changes it: why it is
   written this way, which alternative was rejected and why. It is not in the reference.
   - One or two lines, it is a `//` comment.
@@ -114,7 +115,8 @@ A function that returns nothing has no `\return`. Every parameter has its `\para
 - **Helpers {{ user }} never sees**, in a file that is otherwise documented as the API, are put
   between `/*! \cond */` and `/*! \endcond */`: Doxygen leaves them out, and they keep their
   `//` comments.
-- **Source files, tests and examples** keep `//` comments.
+- **Source files, test files and examples** keep `//` comments; only a test itself has its
+  block of testing.md TS-38.
 
 ### A file
 

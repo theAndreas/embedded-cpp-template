@@ -13,19 +13,25 @@
 {% if kind == 'library' %}namespace {{ namespace }} {
 {% endif %}namespace {
 
-// Tests that it costs no more than its integer, in RAM and handed on.
+/*!
+ * Test that it costs no more than its integer, in RAM and handed on.
+ */
 TEST(BitTest, IsAsLargeAsItsInteger) {
   static_assert(sizeof(Bit<uint8_t>) == 1, "one byte");
   static_assert(sizeof(Bit<uint32_t>) == 4, "four bytes");
   static_assert(std::is_trivially_copyable_v<Bit<uint8_t>>, "as an integer");
 }
 
-// Tests that an integer becomes a Bit only where written so, not by accident.
+/*!
+ * Test that an integer becomes a Bit only where written so, not by accident.
+ */
 TEST(BitTest, IsMadeFromItsIntegerOnlyExplicitly) {
   static_assert(!std::is_convertible_v<uint8_t, Bit<uint8_t>>, "explicit");
 }
 
-// Tests that the compiler computes every function that does not write.
+/*!
+ * Test that the compiler computes every function that does not write.
+ */
 TEST(BitTest, IsComputedByTheCompiler) {
   constexpr Bit<uint8_t> kEmpty{};
   constexpr Bit<uint8_t> kFive{0x05};
@@ -43,21 +49,28 @@ TEST(BitTest, IsComputedByTheCompiler) {
   static_assert(Bit<uint8_t>::ReadBitGroup(0x3C, 0x03, 4) == 0x03, "shifted");
 }
 
-// Tests a Bit made without a value, as a member is before it is set.
+/*!
+ * Test that a Bit made without a value, as a member is before it is set, has
+ * every bit cleared.
+ */
 TEST(BitTest, StartsWithEveryBitCleared) {
   Bit<uint16_t> const bits;
 
   EXPECT_EQ(bits.value(), 0x0000);
 }
 
-// Tests a value with bits set in both of its bytes.
+/*!
+ * Test that a value with bits set in both of its bytes is kept as it was made.
+ */
 TEST(BitTest, KeepsTheValueItIsMadeWith) {
   Bit<uint16_t> const bits{0xA5A5};
 
   EXPECT_EQ(bits.value(), 0xA5A5);
 }
 
-// Tests that set_value() replaces the bits rather than adding to them.
+/*!
+ * Test that set_value() replaces the bits rather than adding to them.
+ */
 TEST(BitTest, ReplacesEveryBitBySetValue) {
   Bit<uint8_t> bits{0xFF};
 
@@ -66,7 +79,10 @@ TEST(BitTest, ReplacesEveryBitBySetValue) {
   EXPECT_EQ(bits.value(), 0x12);
 }
 
-// Tests the lowest and the highest bit, and one of each value between them.
+/*!
+ * Test that [] reads the lowest and the highest bit, and one of each value
+ * between them.
+ */
 TEST(BitTest, ReadsABitByIndex) {
   Bit<uint8_t> const bits{0x81};
 
@@ -76,7 +92,10 @@ TEST(BitTest, ReadsABitByIndex) {
   EXPECT_TRUE(bits[7]);
 }
 
-// Tests the reference that [] of a Bit that is not const gives, read as a bool.
+/*!
+ * Test that the reference that [] of a Bit that is not const gives reads as a
+ * bool.
+ */
 TEST(BitTest, ReadsABitByIndexForWriting) {
   Bit<uint8_t> bits{0x80};
 
@@ -87,7 +106,9 @@ TEST(BitTest, ReadsABitByIndexForWriting) {
   EXPECT_FALSE(bottom);
 }
 
-// Tests that writing the highest bit leaves the lowest as it was.
+/*!
+ * Test that writing the highest bit leaves the lowest as it was.
+ */
 TEST(BitTest, SetsABitByIndex) {
   Bit<uint8_t> bits{0x01};
 
@@ -96,7 +117,9 @@ TEST(BitTest, SetsABitByIndex) {
   EXPECT_EQ(bits.value(), 0x81);
 }
 
-// Tests that clearing the highest bit leaves the others set.
+/*!
+ * Test that clearing the highest bit leaves the others set.
+ */
 TEST(BitTest, ClearsABitByIndex) {
   Bit<uint8_t> bits{0xFF};
 
@@ -105,7 +128,10 @@ TEST(BitTest, ClearsABitByIndex) {
   EXPECT_EQ(bits.value(), 0x7F);
 }
 
-// Tests bits written from others of the same Bit, as a shift by hand does.
+/*!
+ * Test that bits can be written from others of the same Bit, as a shift by hand
+ * does.
+ */
 TEST(BitTest, CopiesABitByIndex) {
   Bit<uint8_t> bits{0x02};
 
@@ -115,7 +141,9 @@ TEST(BitTest, CopiesABitByIndex) {
   EXPECT_EQ(bits.value(), 0x01);
 }
 
-// Tests a reference assigned to itself, which must neither clear nor set it.
+/*!
+ * Test that a reference assigned to itself neither clears nor sets its bit.
+ */
 TEST(BitTest, KeepsABitAssignedToItself) {
   Bit<uint8_t> bits{0x08};
   Bit<uint8_t>::Reference third{bits[3]};
@@ -127,7 +155,9 @@ TEST(BitTest, KeepsABitAssignedToItself) {
   EXPECT_EQ(bits.value(), 0x08);
 }
 
-// Tests that a write through a reference leaves the Bit it was read from.
+/*!
+ * Test that a write through a reference leaves the Bit it was read from.
+ */
 TEST(BitTest, CopiesABitOfAnotherByIndex) {
   Bit<uint8_t> source{0x04};
   Bit<uint8_t> target{0x00};
@@ -138,7 +168,10 @@ TEST(BitTest, CopiesABitOfAnotherByIndex) {
   EXPECT_EQ(source.value(), 0x04);
 }
 
-// Tests the assignment from a temporary reference, which moves, not copies.
+/*!
+ * Test that an assignment from a temporary reference, which takes the move
+ * assignment, writes the bit the temporary refers to.
+ */
 TEST(BitTest, MovesABitByIndex) {
   Bit<uint8_t> bits{0x08};
 
@@ -147,7 +180,9 @@ TEST(BitTest, MovesABitByIndex) {
   EXPECT_EQ(bits.value(), 0x09);
 }
 
-// Tests that an assignment hands back its reference, as one of an integer does.
+/*!
+ * Test that an assignment hands back its reference, as one of an integer does.
+ */
 TEST(BitTest, ChainsAWriteByIndex) {
   Bit<uint8_t> bits{0x00};
 
@@ -156,7 +191,9 @@ TEST(BitTest, ChainsAWriteByIndex) {
   EXPECT_EQ(bits.value(), 0x03);
 }
 
-// Tests that a copy of a reference refers to the same bit, not to a value.
+/*!
+ * Test that a copy of a reference refers to the same bit, not to a value.
+ */
 TEST(BitTest, KeepsAReferenceToTheSameBitWhenCopied) {
   Bit<uint8_t> bits{0x00};
   Bit<uint8_t>::Reference const first{bits[4]};
@@ -168,13 +205,19 @@ TEST(BitTest, KeepsAReferenceToTheSameBitWhenCopied) {
   EXPECT_EQ(bits.value(), 0x10);
 }
 
-// Tests the lowest bit in the least and the widest type.
+/*!
+ * Test that the mask of the lowest bit is made in the least and the widest
+ * type.
+ */
 TEST(BitTest, MakesTheMaskOfTheLowestBit) {
   EXPECT_EQ(Bit<uint8_t>::ToMask(0), 0x01);
   EXPECT_EQ(Bit<uint64_t>::ToMask(0), 0x01u);
 }
 
-// Tests the highest bit of each width, one short of an undefined shift.
+/*!
+ * Test that the mask of the highest bit of each width is made, one short of an
+ * undefined shift.
+ */
 TEST(BitTest, MakesTheMaskOfTheHighestBit) {
   EXPECT_EQ(Bit<uint8_t>::ToMask(7), 0x80);
   EXPECT_EQ(Bit<uint16_t>::ToMask(15), 0x8000);
@@ -182,74 +225,104 @@ TEST(BitTest, MakesTheMaskOfTheHighestBit) {
   EXPECT_EQ(Bit<uint64_t>::ToMask(63), 0x8000000000000000uLL);
 }
 
-// Tests two masks apart and two that overlap.
+/*!
+ * Test that two masks apart and two that overlap combine into one.
+ */
 TEST(BitTest, CombinesTwoMasks) {
   EXPECT_EQ(Bit<uint8_t>::Combine(0x01, 0x80), 0x81);
   EXPECT_EQ(Bit<uint8_t>::Combine(0x0F, 0x3C), 0x3F);
 }
 
-// Tests more than two masks, one in each nibble of a word.
+/*!
+ * Test that more than two masks combine, one in each nibble of a word.
+ */
 TEST(BitTest, CombinesFourMasks) {
   EXPECT_EQ(Bit<uint16_t>::Combine(0x0001, 0x0010, 0x0100, 0x8000), 0x8111);
 }
 
-// Tests masks without a bit, the edge of Combine().
+/*!
+ * Test that masks without a bit, the edge of Combine(), combine to none.
+ */
 TEST(BitTest, CombinesNoBitToNone) {
   EXPECT_EQ(Bit<uint8_t>::Combine(0x00, 0x00), 0x00);
 }
 
-// Tests a bit that is clear and one that is set already.
+/*!
+ * Test that setting a bit that is clear and one that is set already leaves the
+ * others.
+ */
 TEST(BitTest, SetsABitAndLeavesTheOthers) {
   EXPECT_EQ(Bit<uint8_t>::SetBit(0x10, 0), 0x11);
   EXPECT_EQ(Bit<uint8_t>::SetBit(0x10, 4), 0x10);
 }
 
-// Tests a bit set, one clear already, and the highest bit of a word.
+/*!
+ * Test that clearing a bit that is set, one clear already and the highest bit
+ * of a word leaves the others.
+ */
 TEST(BitTest, ClearsABitAndLeavesTheOthers) {
   EXPECT_EQ(Bit<uint8_t>::ClearBit(0xFF, 7), 0x7F);
   EXPECT_EQ(Bit<uint8_t>::ClearBit(0x7F, 7), 0x7F);
   EXPECT_EQ(Bit<uint16_t>::ClearBit(0xFFFF, 15), 0x7FFF);
 }
 
-// Tests the highest bit both ways.
+/*!
+ * Test that the highest bit toggles both ways.
+ */
 TEST(BitTest, TogglesABit) {
   EXPECT_EQ(Bit<uint8_t>::ToggleBit(0x00, 7), 0x80);
   EXPECT_EQ(Bit<uint8_t>::ToggleBit(0x80, 7), 0x00);
 }
 
-// Tests a write of each value into a bit that holds the other.
+/*!
+ * Test that a write of each value into a bit that holds the other changes it.
+ */
 TEST(BitTest, WritesABit) {
   EXPECT_EQ(Bit<uint8_t>::WriteBit(0x00, 2, true), 0x04);
   EXPECT_EQ(Bit<uint8_t>::WriteBit(0xFF, 2, false), 0xFB);
 }
 
-// Tests the highest and the lowest bit of a double word, set and clear.
+/*!
+ * Test that the highest bit of a double word is read both set and clear, and
+ * the lowest when set.
+ */
 TEST(BitTest, ReadsABit) {
   EXPECT_TRUE(Bit<uint32_t>::ReadBit(0x80000000uL, 31));
   EXPECT_FALSE(Bit<uint32_t>::ReadBit(0x7FFFFFFFuL, 31));
   EXPECT_TRUE(Bit<uint32_t>::ReadBit(0x00000001uL, 0));
 }
 
-// Tests a group read where it lies, without a shift.
+/*!
+ * Test that a group is read where it lies, without a shift.
+ */
 TEST(BitTest, ReadsAGroupInPlace) {
   EXPECT_EQ(Bit<uint8_t>::ReadBitGroup(0xB6, 0x30), 0x30);
   EXPECT_EQ(Bit<uint8_t>::ReadBitGroup(0xB6, 0x0F), 0x06);
 }
 
-// Tests a group shifted down to bit 0, and one that lies there already.
+/*!
+ * Test that a group is shifted down to bit 0, and one that lies there already
+ * stays.
+ */
 TEST(BitTest, ReadsAGroupShiftedDown) {
   EXPECT_EQ(Bit<uint8_t>::ReadBitGroup(0xB6, 0x03, 4), 0x03);
   EXPECT_EQ(Bit<uint8_t>::ReadBitGroup(0xB6, 0x07, 0), 0x06);
 }
 
-// Tests the group at the top of a type, the widest shift that is allowed.
+/*!
+ * Test that the group at the top of a type, the widest shift that is allowed,
+ * is shifted down.
+ */
 TEST(BitTest, ReadsTheHighestGroupShiftedDown) {
   EXPECT_EQ(Bit<uint8_t>::ReadBitGroup(0xC0, 0x03, 6), 0x03);
   EXPECT_EQ(Bit<uint16_t>::ReadBitGroup(0xF000, 0x0F, 12), 0x0F);
   EXPECT_EQ(Bit<uint8_t>::ReadBitGroup(0x80, 0x01, 7), 0x01);
 }
 
-// Tests a write into a volatile, as into a register, by read, modify and write.
+/*!
+ * Test that bits are set in a volatile, as in a register, by read, modify and
+ * write.
+ */
 TEST(BitTest, SetsBitsOfATargetAndLeavesTheOthers) {
   uint8_t volatile target{0x81};
 
@@ -258,7 +331,10 @@ TEST(BitTest, SetsBitsOfATargetAndLeavesTheOthers) {
   EXPECT_EQ(target, 0x8D);
 }
 
-// Tests a write into a volatile, as into a register, by read, modify and write.
+/*!
+ * Test that bits are cleared in a volatile, as in a register, by read, modify
+ * and write.
+ */
 TEST(BitTest, ClearsBitsOfATargetAndLeavesTheOthers) {
   uint8_t volatile target{0xFF};
 
@@ -267,7 +343,10 @@ TEST(BitTest, ClearsBitsOfATargetAndLeavesTheOthers) {
   EXPECT_EQ(target, 0x7E);
 }
 
-// Tests a group written into a volatile, its bits both set and clear.
+/*!
+ * Test that a group written into a volatile has its bits both set and cleared,
+ * the others left.
+ */
 TEST(BitTest, WritesAGroupOfATargetAndLeavesTheOthers) {
   uint8_t volatile target{0xA5};
 
@@ -276,7 +355,10 @@ TEST(BitTest, WritesAGroupOfATargetAndLeavesTheOthers) {
   EXPECT_EQ(target, 0xA3);
 }
 
-// Tests a value wider than its mask, whose bits outside the mask are dropped.
+/*!
+ * Test that the bits of a value wider than its mask that lie outside the mask
+ * are dropped.
+ */
 TEST(BitTest, WritesNoBitOfAGroupOutsideItsMask) {
   uint8_t volatile target{0x00};
 
