@@ -58,3 +58,18 @@ int fourteenth{0};
 //!TODO A marker that Doxygen reads as well.  <- reported
 
 int fifteenth{0};  ///< A member comment of three slashes.  <- reported
+
+/* A plain block with its text on the line of the opening,  <- reported
+ * and its end behind its text. */  // <- reported
+
+/*
+ * A plain block with a line that lacks its star,
+   which is this line.  <- reported
+ */
+
+/*
+ * A plain block whose end has a star too many.
+ * */  // <- reported
+
+int sixteenth{0}; /* A plain block behind code,  <- reported
+                     over two lines. */  // <- reported
