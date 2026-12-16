@@ -20,13 +20,22 @@ A comment says what the code cannot say for itself. It does not repeat the code.
 
 Every comment starts with a capital letter, a `//` line as a block, one behind code as one above
 it, and so does the text after each command of a block, `\brief`, `\param` and the others, so
-that a file reads alike: `// The chain is empty until Init().`, not `// the chain is empty`. It
-starts in lower case only with what is no word of prose: a name of the code as it is written,
-`count_`, `digitalWrite()`, `kMask`; a word in backticks, as a name of the code or of a tool that
-reads as a word is written, `` `index` ``, `` `cpplint` ``; a word of C++ such as `true` or
-`constexpr`; the name of a parameter left unused, `int /* count */`; and `// namespace demo`
-behind the brace that closes one, as cpplint asks. `tools/lint.sh` checks it with
-`tools/lib/lint/comment_case.py`, and `--fix` makes the first letter a capital.
+that a file reads alike: `// The chain is empty until Init().`, not `// the chain is empty`. A
+comment that goes on over several `//` lines, each in the column of the first, starts once. It
+starts in lower case only with what is no word of prose:
+
+- a name of the code as it is written, `count_`, `digitalWrite()`, `kMask`, and a letter alone
+  but `a`, as `x` names a variable;
+- a word in backticks, as a name of the code or of a tool that reads as a word is written,
+  `` `index` ``, `` `cpplint` ``;
+- a word of C++ such as `true`, `constexpr` or `bool`;
+- a directive to a tool as the tool reads it, `// clang-format off`, `// cppcheck-suppress`;
+- the name of a parameter left unused, `int /* count */)`;
+- `// namespace demo` or `// extern "C"` behind the brace that closes it, as cpplint asks.
+
+`tools/lint.sh` checks it with `tools/lib/lint/comment_case.py`, and `--fix` makes the first letter
+a capital. The script takes every word with more in it than letters for a name, so a word with a
+hyphen, `non-zero`, passes it as well.
 
 ### Where a comment on the implementation stands
 
