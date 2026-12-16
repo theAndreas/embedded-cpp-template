@@ -27,8 +27,8 @@ constexpr llvm::StringRef kTests[]{"TEST",   "GTEST_TEST", "TEST_F",
                                    "TEST_P", "TYPED_TEST", "TYPED_TEST_P"};
 
 // The macros of GoogleTest that declare at namespace scope beside the tests,
-// as a test file needs them: the instances of a parameterized suite and the
-// types of a typed one, which belong to its tests.
+// as a test file needs them for its suites: their instances, the types of a
+// typed suite, its registration, and the leave to have no instance.
 constexpr llvm::StringRef kSuiteMacros[]{
     "INSTANTIATE_TEST_SUITE_P", "INSTANTIATE_TYPED_TEST_SUITE_P",
     "TYPED_TEST_SUITE", "TYPED_TEST_SUITE_P", "REGISTER_TYPED_TEST_SUITE_P",
@@ -126,8 +126,12 @@ class Callbacks : public clang::PPCallbacks {
     if (!IsTest(macro) && !llvm::is_contained(kSuiteMacros, macro)) {
       return;
     }
+    // The suite and the name of a test; a macro of a suite counts by its place
+    // alone.
     std::vector<llvm::StringRef> arguments;
-    unsigned const count{args == nullptr ? 0U : args->getNumMacroArguments()};
+    unsigned const count{args == nullptr || !IsTest(macro)
+                             ? 0U
+                             : args->getNumMacroArguments()};
     for (unsigned index{0}; index < count; ++index) {
       clang::Token const* const first{args->getUnexpArgument(index)};
       bool const single{first->isNot(clang::tok::eof) &&
