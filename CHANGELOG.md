@@ -4,6 +4,12 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.35.1
+
+`.gitignore` ignores `__pycache__/`, which Python writes beside a script of `tools/` that another
+imports, as `doc_form.py` imports `comment_case.py`: it showed as untracked after `make lint`, and
+could be committed by mistake.
+
 ## v0.35.0
 
 A block on the implementation, `/* ... */`, of more than one line takes the form of a Doxygen
