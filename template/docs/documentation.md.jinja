@@ -18,6 +18,16 @@ holds for every header in `src/`.
 
 A comment says what the code cannot say for itself. It does not repeat the code.
 
+Every comment starts with a capital letter, a `//` line as a block, one behind code as one above
+it, and so does the text after each command of a block, `\brief`, `\param` and the others, so
+that a file reads alike: `// The chain is empty until Init().`, not `// the chain is empty`. It
+starts in lower case only with what is no word of prose: a name of the code as it is written,
+`count_`, `digitalWrite()`, `kMask`; a word in backticks, as a name of the code or of a tool that
+reads as a word is written, `` `index` ``, `` `cpplint` ``; a word of C++ such as `true` or
+`constexpr`; the name of a parameter left unused, `int /* count */`; and `// namespace demo`
+behind the brace that closes one, as cpplint asks. `tools/lint.sh` checks it with
+`tools/lib/lint/comment_case.py`, and `--fix` makes the first letter a capital.
+
 ### Where a comment on the implementation stands
 
 Where the code it explains is, never between a Doxygen block and its declaration, where it would
@@ -145,6 +155,8 @@ block for the file:
   function that returns nothing, an unknown command. clangd shows these in the editor as you
   type.
 - **clang-format** aligns the blocks; `tools/lint.sh --fix` applies it.
+- **`tools/lib/lint/comment_case.py`**, in `tools/lint.sh`, finds a comment that starts in lower
+  case with a word of prose; `tools/lint.sh --fix` makes it a capital.
 
 CI runs `tools/docs.sh` on every pull request and publishes the reference from `main`.
 
