@@ -66,6 +66,28 @@ TEST(CommentTest, StartsBesideTheOpening) {  // house: form
  * Test that a block whose end stands behind its text is not the block. */
 TEST(CommentTest, EndsBehindItsText) { EXPECT_TRUE(true); }  // house: form
 
+/** Test that a block of Javadoc's is not the block.
+ */
+TEST(CommentTest, HasAJavadocBlock) { EXPECT_TRUE(true); }  // house: form
+
+/*!
+ * Test thatched words are not the start.
+ */
+TEST(CommentTest, StartsWithALongerWord) { EXPECT_TRUE(true); }  // house: form
+
+/*!
+ * Test that steps right below the sentence are not the block.
+ * - A step without the line of the star alone above it.
+ */
+TEST(CommentTest, HasItsStepsRightBelow) { EXPECT_TRUE(true); }  // house: form
+
+/*!
+ * Test that a block with a clang-format switch below it is the test's.
+ */
+// clang-format off
+TEST(CommentTest, HasOneAboveAFormatSwitch) { EXPECT_TRUE(true); }
+// clang-format on
+
 /*!
  * Test that a block with a NOLINTNEXTLINE below it is the test's.
  */

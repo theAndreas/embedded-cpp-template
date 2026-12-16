@@ -169,7 +169,8 @@ TEST(BitTest, CopiesABitOfAnotherByIndex) {
 }
 
 /*!
- * Test that the assignment from a temporary reference moves, not copies.
+ * Test that an assignment from a temporary reference, which takes the move
+ * assignment, writes the bit the temporary refers to.
  */
 TEST(BitTest, MovesABitByIndex) {
   Bit<uint8_t> bits{0x08};
@@ -282,8 +283,8 @@ TEST(BitTest, WritesABit) {
 }
 
 /*!
- * Test that the highest and the lowest bit of a double word are read, set and
- * clear.
+ * Test that the highest bit of a double word is read both set and clear, and
+ * the lowest when set.
  */
 TEST(BitTest, ReadsABit) {
   EXPECT_TRUE(Bit<uint32_t>::ReadBit(0x80000000uL, 31));

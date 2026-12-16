@@ -70,20 +70,28 @@ llvm::StringRef LineText(clang::SourceManager const& sources,
 }
 
 // Whether the comment that ends on `last` is a test's block of testing.md
-// TS-38: `/*!` and `*/` each on a line of their own, and between them a first
-// line that starts with "Test that".
+// TS-38: `/*!` and `*/` each on a line of their own, a first line between them
+// that starts with "Test that", and a line of the star alone before the first
+// step, the first line that starts with `- `.
 bool InTheForm(clang::SourceManager const& sources, clang::FileID file,
                unsigned last) {
   if (last <= 1U || LineText(sources, file, last) != "*/") {
     return false;
   }
   unsigned first{last - 1U};
+  unsigned step{0U};
   while (first > 1U && LineText(sources, file, first).starts_with("*")) {
+    if (LineText(sources, file, first).starts_with("* - ")) {
+      step = first;
+    }
     --first;
   }
   bool const opened{LineText(sources, file, first) == "/*!"};
-  return opened && first + 1U < last &&
-         LineText(sources, file, first + 1U).starts_with("* Test that");
+  bool const starts_so{
+      LineText(sources, file, first + 1U).starts_with("* Test that ")};
+  bool const steps_apart{step == 0U ||
+                         LineText(sources, file, step - 1U) == "*"};
+  return opened && starts_so && steps_apart;
 }
 
 // The declaration that stands for `declaration` in its uses: a template for
@@ -358,8 +366,8 @@ void TestFileCheck::CheckComment(clang::SourceLocation test) {
                        above.starts_with("/*")};
   if (directive || !commented) {
     diag(test,
-         "a test without its comment on the line above, which says what its "
-         "name cannot: the case it takes and why (testing.md TS-38)");
+         "a test without its comment on the line above, a block /*! ... */ "
+         "that says what its name cannot (testing.md TS-38)");
   } else if (!InTheForm(sources, file, line)) {
     diag(test,
          "a test not documented in the form of testing.md TS-38: a block "

@@ -37,8 +37,9 @@ namespace house {
  *   `clang-format` switch, is no comment of its own: a line that starts with
  *   `//`, or with a star or the opening of a block, as a block's lines do.
  * - a test whose comment is not the block of TS-38: a Doxygen block whose
- *   opening and end stand each on a line of its own, and a first line between
- *   them that starts with "Test that". What the block says is left to review.
+ *   opening and end stand each on a line of its own, a first line between
+ *   them that starts with "Test that", and a line of the star alone before the
+ *   first step. What the block says is left to review.
  * - a test whose suite does not end in `Test`, or whose name has an underscore,
  *   which GoogleTest reserves, but for its prefix `DISABLED_`, or one of the
  *   words Test, Tests, Works, Correct and Correctly, which say nothing of what
