@@ -1,14 +1,11 @@
-// The cases of house-test-file that pass: the other macros of GoogleTest, a
-// type alias, a test left out by DISABLED_, and a block above a
-// NOLINTNEXTLINE. Nothing here is reported.
+// The cases of house-test-file that pass: the other macros of GoogleTest, their
+// instances and types among them, a test left out by DISABLED_, and a block
+// above a NOLINTNEXTLINE. Nothing here is reported.
 
 #include "support.h"
 
 namespace demo {
 namespace {
-
-using WidthTypes = ::testing::Types<unsigned char, signed char, unsigned>;
-typedef CounterTest CounterDeathTest;
 
 TYPED_TEST_SUITE(WidthTest, WidthTypes);
 
@@ -28,6 +25,20 @@ GTEST_TEST(TwiceTest, DoublesZero) { EXPECT_EQ(Twice(0), 0); }
 TEST_F(CounterDeathTest, StartsAtZero) { EXPECT_EQ(count_, 0); }
 
 INSTANTIATE_TEST_CASE_P(Negative, ScaleTest, ::testing::Values<int>{});
+
+INSTANTIATE_TEST_SUITE_P(Small, ScaleTest, ::testing::ValuesIn(kScales));
+
+/*!
+ * Test that a parameterized test, its table in the support header, passes.
+ */
+TEST_P(ScaleTest, KeepsItsSign) { EXPECT_TRUE(Twice(GetParam()) >= 0); }
+
+TYPED_TEST_SUITE(SizeTest, ::testing::Types<int>);
+
+/*!
+ * Test that a typed test, its list of types written in its macro, passes.
+ */
+TYPED_TEST(SizeTest, IsSized) { EXPECT_TRUE(sizeof(TypeParam) > 0U); }
 
 /*!
  * Test that a test left out by DISABLED_, the one underscore a name may have,

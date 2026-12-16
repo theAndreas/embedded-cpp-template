@@ -3,8 +3,9 @@
 // comment `house: comment` where there is none, `house: form` where it is not
 // in the form; any other line must not be reported.
 
-#include <gtest/gtest.h>
+#include "support.h"
 
+namespace demo {
 namespace {
 
 TEST(CommentTest, HasNone) { EXPECT_TRUE(true); }  // house: comment
@@ -18,9 +19,9 @@ TEST(CommentTest, FollowsTheTestBefore) {  // house: comment
   EXPECT_TRUE(true);
 }
 
-int const kValue{0}; /* A comment behind code is not the test's. */
+INSTANTIATE_TEST_SUITE_P(Code, ScaleTest, ::testing::Values<int>{}); /* Code */
 TEST(CommentTest, FollowsCodeWithACommentBehindIt) {  // house: comment
-  EXPECT_TRUE(kValue == 0);
+  EXPECT_TRUE(true);
 }
 
 // NOLINTNEXTLINE(readability-magic-numbers): a directive is no comment either
@@ -100,3 +101,4 @@ TEST(CommentTest, HasOneAboveADirective) { EXPECT_TRUE(true); }
 TEST(CommentTest, HasOne) { EXPECT_TRUE(true); }
 
 }  // namespace
+}  // namespace demo

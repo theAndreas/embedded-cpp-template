@@ -404,13 +404,19 @@ TEST(ElapsedTimeTest, MeasuresASpanAcrossTheOverflow) {
 }  // namespace'
 # A parameterized test whose cases have names (testing.md TS-14): CTest has to show them, not the
 # bytes of the struct, which NO_PRETTY_VALUES of add_host_tests() is for.
-readonly NAMED_CASES_TEST='// Copyright 2026 Andreas Burnickl
+readonly NAMED_CASES_FIXTURE='// Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The cases of test/unit/double_test.cpp and its suite, as a test file holds
+// only tests.
+
+#ifndef DEMO_TEST_SUPPORT_FIXTURES_UNIT_DOUBLE_FIXTURE_H_
+#define DEMO_TEST_SUPPORT_FIXTURES_UNIT_DOUBLE_FIXTURE_H_
 
 #include <gtest/gtest.h>
 #include <stdint.h>
 
-namespace {
+namespace doubling {
 
 // A value and its double, with the name of the case.
 struct DoubleCase {
@@ -420,6 +426,19 @@ struct DoubleCase {
 };
 
 class DoubleTest : public ::testing::TestWithParam<DoubleCase> {};
+
+}  // namespace doubling
+
+#endif  // DEMO_TEST_SUPPORT_FIXTURES_UNIT_DOUBLE_FIXTURE_H_'
+readonly NAMED_CASES_TEST='// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <gtest/gtest.h>
+
+#include "test/support/fixtures/unit/double_fixture.h"
+
+namespace doubling {
+namespace {
 
 INSTANTIATE_TEST_SUITE_P(Values, DoubleTest,
                          ::testing::Values(DoubleCase{"Zero", 0u, 0u},
@@ -435,7 +454,8 @@ TEST_P(DoubleTest, IsTwiceTheValue) {
   EXPECT_EQ(GetParam().value * 2u, GetParam().expected);
 }
 
-}  // namespace'
+}  // namespace
+}  // namespace doubling'
 # A test that lies in no level, which no program would build: make tests has to fail on it.
 readonly MISPLACED_TEST='// Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -451,9 +471,8 @@ TEST(MisplacedTest, IsNeverBuilt) { EXPECT_TRUE(true); }
 
 }  // namespace'
 readonly MISPLACED_FINDING='A test outside test/unit/, test/multi_unit/ and test/component/'
-# A test file with a helper beside its tests, which two tests share, and a test without its
-# comment: make tidy has to report each (testing.md TS-36, TS-38). A helper of one test alone may
-# stand above it.
+# A test file with a helper beside its tests and a test without its comment: make tidy has to
+# report each (testing.md TS-36, TS-38).
 readonly HELPER_TEST='// Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -719,6 +738,7 @@ main() {
   mkdir -p test/support/fixtures/unit
   echo "${ENUM_CAST_FIXTURE}" > test/support/fixtures/unit/enum_cast_fixture.h
   echo "${ENUM_CAST_TEST}" > test/unit/enum_cast_test.cpp
+  echo "${NAMED_CASES_FIXTURE}" > test/support/fixtures/unit/double_fixture.h
   echo "${NAMED_CASES_TEST}" > test/unit/double_test.cpp
   mkdir -p test/support/fakes test/unit/support/fakes test/component
   echo "${CLOCK_FAKE_HEADER}" > test/support/fakes/ClockFake.h
