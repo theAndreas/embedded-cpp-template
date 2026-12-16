@@ -4,6 +4,12 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.34.1
+
+`.gitignore` ignores the skill `implementation-loop` that `grim install` writes for OpenCode, as
+it did its agent and its rule already: `.opencode/` no longer shows as untracked in a dev
+container where OpenCode is installed.
+
 ## v0.34.0
 
 Comments read alike. Every comment of a C++ source starts with a capital letter, unless with a
