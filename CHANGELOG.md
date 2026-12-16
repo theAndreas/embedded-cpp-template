@@ -4,6 +4,46 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.34.0
+
+Comments read alike. Every comment of a C++ source starts with a capital letter, unless with a
+name of the code: `make lint` fails on one that starts with a word of prose in lower case, and
+`make fmt` makes it a capital. `make lint` also fails on a Doxygen comment in another form than
+documentation.md's two, as `///`, which nothing checked. And every test has a comment of one
+form, a Doxygen block whose first line starts with "Test that": `make tidy` fails on a test whose
+comment is not in that form.
+
+- **testing.md TS-38:** `/*!` and ` */` each on a line of its own, and a first line
+  ` * Test that ...` that says the case, why that case and what the test expects; where the test
+  takes more than one step, a line ` *` and the steps, one `- ` line each. A `//` comment or a
+  block without the `!` no longer passes: the form was the writer's choice, by length, so that a
+  file mixed `//` lines and blocks, sentences and fragments. Doxygen still reads no file of
+  `test/`.
+- **`house-test-file`** reports a test whose comment is not in that form, beside one without a
+  comment, in the folders of the three levels.
+- **documentation.md:** the capital, for a `//` line, a block and a comment behind code, and for
+  the text after each command of a Doxygen block, `\brief`, `\param` and the others. A comment
+  may start in lower case with a name of the code as written (`count_`, `digitalWrite()`, `x`),
+  a word in backticks, a word of C++ such as `true`, a directive to a tool
+  (`// clang-format off`), an unused parameter's name in a block, and `// namespace demo` behind
+  its closing brace.
+- **`tools/lib/lint/comment_case.py`**, run by `tools/lint.sh`, reports such a comment, and with
+  `--fix` capitalizes it. A comment that goes on over several `//` lines is read from its
+  first.
+- **`tools/lib/lint/doc_form.py`**, run by `tools/lint.sh`, reports a Doxygen comment in another
+  form than documentation.md's two, `/*! ... */` and `/*!< ... */`: a `///`, `//!` or `/**`
+  comment, a block whose `/*!` or `*/` is not on a line of its own, as a brief wrapped to a
+  second line, a line of a block without its `*`, a `/*!` behind code or a `/*!<` on a line of
+  its own, which Doxygen gives to another declaration, a command written with `@`. Doxygen read
+  them all, and nothing checked their form. A line of slashes and a banner of stars, which
+  Doxygen does not read, pass.
+- **On the update:** run `make fmt`, then read what it changed: a name of a tool or of the code
+  that reads as a word, as `simavr` or `index`, became `Simavr` or `Index`; put it in backticks
+  instead. Rewrite each Doxygen comment `make lint` reports, and the comment above each test of
+  `test/unit/`, `test/multi_unit/` and `test/component/`, by hand; `make tidy` lists the tests
+  left. The tests of the skeleton, `clamp_test.cpp`, `attributes_test.cpp`, `BitTest.cpp` and
+  `BlinkerTest.cpp`, show the form.
+
 ## v0.33.0
 
 `make sanitize` runs each test program of `add_host_tests()` as a whole rather than each of its
