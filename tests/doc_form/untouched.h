@@ -72,3 +72,8 @@ void Body() {
 int WithExample();
 
 char const* const kRaw{R"(/** /// @brief)"};
+
+char const* const kPlain{"/* not a block, as it lies in a string"};
+
+char const* const kRawBlock{R"(/* a block in a raw string,
+over two lines */)"};

@@ -9,6 +9,13 @@ int First();
  */
 int Second();
 
+/* A plain block with the text on the line of the opening.  <- reported
+ */
+
+/*
+ * A plain block of its own form.
+ */
+
 /*!
  * \brief A block of its own form.
  */

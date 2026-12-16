@@ -10,4 +10,5 @@ block: `/*` and ` */` each on a line of their own, a ` * ` at the start of each 
   `*/` is not on a line of its own, a line of it without its `*` and a `*` before its end, as it
   does in a Doxygen block.
 - **On the update:** rewrite each block `make lint` reports, by hand: move the text from the
-  line of `/*` to the next, `*/` to a line of its own, and give each line its ` * `.
+  line of `/*` to the next, `*/` to a line of its own, and give each line its ` * `. A banner
+  of other characters than stars, `/*=====`, is reported as well.
