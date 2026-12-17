@@ -11,7 +11,8 @@ our own on the PATH notes each call before it hands it to the real one, so that 
 whether clang-tidy ran. The cases: a pass is kept and skipped the next time; a finding is never
 kept, nor a warning that does not fail; a NOLINT counts, and so does a change of .clang-tidy;
 a macro defined, and a NOLINT on the line of a directive, count, though preprocessing drops
-both, and so does a header whose name make escapes; the same project in another
+both, and so does a header whose name make escapes; a database
+rewritten for clang, whose flags GCC refuses, is kept as well; the same project in another
 folder hits what the first one passed.
 
 Usage:
@@ -54,9 +55,9 @@ def real_clang_tidy() -> str:
 
 class Project:
     """A project of src/a.cpp, src/a.h and a header of an odd name, checked through its copy of
-    the script."""
+    the script; its database rewritten for clang, as clang_database.py writes a target's, or not."""
 
-    def __init__(self, folder: Path, work: Path):
+    def __init__(self, folder: Path, work: Path, rewritten: bool = False):
         self.folder = folder
         self.work = work
         (folder / "tools" / "lib" / "tidy").mkdir(parents=True)
@@ -67,10 +68,12 @@ class Project:
         self.configure(f"-*,{CHECK}", "*")
         self.header(CLEAN)
         self.odd_header("")
+        # A flag of clang's alone, which GCC refuses.
+        clang_flags = " -fgnuc-version=13.0.0" if rewritten else ""
         database = [{
             "directory": str(folder),
             "file": "src/a.cpp",
-            "command": "c++ -std=c++11 -MMD -c src/a.cpp -o a.o",
+            "command": f"c++ -std=c++11{clang_flags} -MMD -c src/a.cpp -o a.o",
         }]
         (folder / "compile_commands.json").write_text(json.dumps(database))
 
@@ -176,6 +179,11 @@ def main() -> int:
         expect(errors, "clean once more", project.tidy(), passes=True, checked=False)
         elsewhere = Project(work / "two" / "Demo", work)
         expect(errors, "the same project in another folder", elsewhere.tidy(), passes=True,
+               checked=False)
+        rewritten = Project(work / "three" / "Demo", work, rewritten=True)
+        expect(errors, "a database rewritten for clang", rewritten.tidy(), passes=True,
+               checked=True)
+        expect(errors, "the rewritten database again", rewritten.tidy(), passes=True,
                checked=False)
 
     for error in errors:

@@ -21,7 +21,9 @@ decides the result, and the same hash later is a pass again without clang-tidy:
 The project's folder is replaced by a placeholder before hashing, so that a clone or a worktree
 elsewhere hits what another one passed; every path the header filter reads is relative to it.
 Only a pass is kept: a finding is found again on every run, and printed. A file without an
-entry, or one the compiler cannot preprocess, is checked as without the cache.
+entry, or one the compiler cannot preprocess, is checked as without the cache. A database that
+clang_database.py rewrote for clang names GCC's cross compiler, which refuses the flags it got
+for clang: its files are preprocessed by clang, as clang-tidy reads them.
 
 The stamps are empty files in $XDG_CACHE_HOME/embedded-cpp-template/tidy, ~/.cache by default,
 outside of build/, so that `make clean` keeps them; removing the folder empties the cache.
@@ -42,6 +44,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+# A flag that clang_database.py gives, and GCC refuses: the database is one for clang.
+CLANG_ONLY_FLAG = '-fgnuc-version='
 
 # What -E must not get from a compile command: the output and the dependency files, which -E
 # would write into the project instead of the object's folder.
@@ -95,6 +100,8 @@ def preprocess_command(entry, dependencies):
             skip = True
         elif argument not in DROPPED_FLAGS:
             command.append(argument)
+    if any(argument.startswith(CLANG_ONLY_FLAG) for argument in command):
+        command[0] = 'clang++' if command[0].endswith('++') else 'clang'
     return command + ['-E', '-C', '-MD', '-MF', str(dependencies)]
 
 
@@ -109,8 +116,11 @@ def files_read(dependencies):
 
 
 def output_of(command, cwd=None):
-    """What the command prints, or None where it fails."""
-    result = subprocess.run(command, cwd=cwd, capture_output=True, check=False)
+    """What the command prints, or None where it fails or is not there, as clang may not be."""
+    try:
+        result = subprocess.run(command, cwd=cwd, capture_output=True, check=False)
+    except OSError:
+        return None
     return result.stdout if result.returncode == 0 else None
 
 
