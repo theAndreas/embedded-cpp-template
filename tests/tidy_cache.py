@@ -10,7 +10,9 @@ tools/lib/tidy/, and clang-tidy is called through it as run-clang-tidy.py calls 
 our own on the PATH notes each call before it hands it to the real one, so that a case sees
 whether clang-tidy ran. The cases: a pass is kept and skipped the next time; a finding is never
 kept, nor a warning that does not fail; a NOLINT counts, and so does a change of .clang-tidy;
-the same project in another folder hits what the first one passed.
+a macro defined, and a NOLINT on the line of a directive, count, though preprocessing drops
+both, and so does a header whose name make escapes; the same project in another
+folder hits what the first one passed.
 
 Usage:
   tests/tidy_cache.py
@@ -30,6 +32,12 @@ SCRIPT = TEMPLATE / "tools" / "lib" / "tidy" / "tidy_cache.py"
 CHECK = "cppcoreguidelines-avoid-non-const-global-variables"
 CLEAN = "inline int Value() { return 1; }\n"
 FINDING = "int global_value{0};\n"
+# A check of what preprocessing drops: a #define, and so a NOLINT on its line.
+MACRO_CHECK = "cppcoreguidelines-macro-usage"
+MACRO = "#define kLimit 3\n"
+# A header whose name make escapes in a rule, a blank, a $ and a #; with a header of the system,
+# the rule takes several lines.
+ODD_NAME = "b c$#.h"
 
 
 def real_clang_tidy() -> str:
@@ -45,7 +53,8 @@ def real_clang_tidy() -> str:
 
 
 class Project:
-    """A project of src/a.cpp and src/a.h, checked through its copy of the script."""
+    """A project of src/a.cpp, src/a.h and a header of an odd name, checked through its copy of
+    the script."""
 
     def __init__(self, folder: Path, work: Path):
         self.folder = folder
@@ -53,9 +62,11 @@ class Project:
         (folder / "tools" / "lib" / "tidy").mkdir(parents=True)
         shutil.copy(SCRIPT, folder / "tools" / "lib" / "tidy" / "tidy_cache.py")
         (folder / "src").mkdir()
-        (folder / "src" / "a.cpp").write_text('#include "a.h"\n')
+        (folder / "src" / "a.cpp").write_text(
+            f'#include <cstddef>\n#include "a.h"\n#include "{ODD_NAME}"\n')
         self.configure(f"-*,{CHECK}", "*")
         self.header(CLEAN)
+        self.odd_header("")
         database = [{
             "directory": str(folder),
             "file": "src/a.cpp",
@@ -69,6 +80,9 @@ class Project:
 
     def header(self, text: str) -> None:
         (self.folder / "src" / "a.h").write_text(f"#pragma once\n{text}")
+
+    def odd_header(self, text: str) -> None:
+        (self.folder / "src" / ODD_NAME).write_text(f"#pragma once\n{text}")
 
     def tidy(self) -> tuple[int, str, bool]:
         """Exit code and output of one call, and whether the real clang-tidy checked the file."""
@@ -92,9 +106,9 @@ class Project:
 
 
 def expect(errors: list[str], case: str, outcome: tuple[int, str, bool], passes: bool,
-           checked: bool) -> None:
+           checked: bool, check: str = CHECK) -> None:
     code, output, ran = outcome
-    if (code == 0) != passes or (CHECK in output) == passes or ran != checked:
+    if (code == 0) != passes or (check in output) == passes or ran != checked:
         errors.append(f"{case}: expected {'a pass' if passes else 'the finding'}, "
                       f"{'checked' if checked else 'skipped'}; got exit {code}, "
                       f"{'checked' if ran else 'skipped'}:\n{output}")
@@ -136,6 +150,25 @@ def main() -> int:
         code, output, ran = project.tidy()
         if CHECK not in output or not ran:
             errors.append(f"the warning again: kept, not shown:\n{output}")
+
+        project.configure(f"-*,{MACRO_CHECK}", "*")
+        project.header(CLEAN)
+        expect(errors, "clean for the macros", project.tidy(), passes=True, checked=True,
+               check=MACRO_CHECK)
+        project.header(CLEAN + MACRO)
+        expect(errors, "a macro defined", project.tidy(), passes=False, checked=True,
+               check=MACRO_CHECK)
+        project.header(CLEAN + MACRO.replace("3", f"3  // NOLINT({MACRO_CHECK})"))
+        expect(errors, "the macro under a NOLINT", project.tidy(), passes=True, checked=True,
+               check=MACRO_CHECK)
+        project.header(CLEAN + MACRO)
+        expect(errors, "the NOLINT of the macro taken out", project.tidy(), passes=False,
+               checked=True, check=MACRO_CHECK)
+        project.header(CLEAN)
+        project.odd_header(MACRO)
+        expect(errors, "a macro in the header of an odd name", project.tidy(), passes=False,
+               checked=True, check=MACRO_CHECK)
+        project.odd_header("")
 
         project.configure(f"-*,{CHECK}", "*")
         project.header(CLEAN)
