@@ -11,7 +11,7 @@ our own on the PATH notes each call before it hands it to the real one, so that 
 whether clang-tidy ran. The cases: a pass is kept and skipped the next time; a finding is never
 kept, nor a warning that does not fail; a NOLINT counts, and so does a change of .clang-tidy;
 a macro defined, and a NOLINT on the line of a directive, count, though preprocessing drops
-both, and so does a header whose name make escapes; a database
+both, a macro a __has_include defines, and a header whose name make escapes; a database
 rewritten for clang, whose flags GCC refuses, is kept as well; the same project in another
 folder hits what the first one passed.
 
@@ -39,6 +39,8 @@ MACRO = "#define kLimit 3\n"
 # A header whose name make escapes in a rule, a blank, a $ and a #; with a header of the system,
 # the rule takes several lines.
 ODD_NAME = "b c$#.h"
+# A header that only a __has_include asks for, which defines a macro where it is there.
+PROBED = "x.h"
 
 
 def real_clang_tidy() -> str:
@@ -64,7 +66,8 @@ class Project:
         shutil.copy(SCRIPT, folder / "tools" / "lib" / "tidy" / "tidy_cache.py")
         (folder / "src").mkdir()
         (folder / "src" / "a.cpp").write_text(
-            f'#include <cstddef>\n#include "a.h"\n#include "{ODD_NAME}"\n')
+            f'#include <cstddef>\n#include "a.h"\n#include "{ODD_NAME}"\n'
+            f'#if __has_include("{PROBED}")\n#define kHasX 3\n#endif\n')
         self.configure(f"-*,{CHECK}", "*")
         self.header(CLEAN)
         self.odd_header("")
@@ -172,6 +175,10 @@ def main() -> int:
         expect(errors, "a macro in the header of an odd name", project.tidy(), passes=False,
                checked=True, check=MACRO_CHECK)
         project.odd_header("")
+        (project.folder / "src" / PROBED).write_text("")
+        expect(errors, "a macro defined where a __has_include finds its header", project.tidy(),
+               passes=False, checked=True, check=MACRO_CHECK)
+        (project.folder / "src" / PROBED).unlink()
 
         project.configure(f"-*,{CHECK}", "*")
         project.header(CLEAN)
