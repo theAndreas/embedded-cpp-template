@@ -1,10 +1,12 @@
 // Copyright {{ copyright_year }} {{ author }}
 // SPDX-License-Identifier: {{ license }}
-//
-// Checks the library on the board, or in simavr through tools/self_check.sh,
-// and prints one line per check and the number of checks that failed.
-// SelfCheck.expected is what a correct run prints; a variant that prints
-// otherwise has a SelfCheck.<variant>.expected.
+
+/*
+ * Checks the library on the board, or in simavr through tools/self_check.sh,
+ * and prints one line per check and the number of checks that failed.
+ * SelfCheck.expected is what a correct run prints; a variant that prints
+ * otherwise has a SelfCheck.<variant>.expected.
+ */
 
 #include <{{ project_name }}.h>
 #include <avr/interrupt.h>

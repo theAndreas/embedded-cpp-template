@@ -1,9 +1,11 @@
 // Copyright {{ copyright_year }} {{ author }}
 // SPDX-License-Identifier: {{ license }}
-//
-// Fuzzes Blinker with any period and any time: a whole period later, below
-// the overflow of the clock, the light is as it was. libFuzzer's input is cut
-// into the period, two bytes, and the time, four.
+
+/*
+ * Fuzzes Blinker with any period and any time: a whole period later, below
+ * the overflow of the clock, the light is as it was. libFuzzer's input is cut
+ * into the period, two bytes, and the time, four.
+ */
 
 #include <cstddef>
 #include <cstdint>

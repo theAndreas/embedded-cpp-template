@@ -1,10 +1,12 @@
 // Copyright {{ copyright_year }} {{ author }}
 // SPDX-License-Identifier: {{ license }}
-//
-// Checks the library on the board, or in simavr through tools/self_check.sh,
-// and prints one line per check and the number of checks that failed on the
-// first UART. SelfCheck.expected is what a correct run prints; a variant that
-// prints otherwise has a SelfCheck.<variant>.expected.
+
+/*
+ * Checks the library on the board, or in simavr through tools/self_check.sh,
+ * and prints one line per check and the number of checks that failed on the
+ * first UART. SelfCheck.expected is what a correct run prints; a variant that
+ * prints otherwise has a SelfCheck.<variant>.expected.
+ */
 
 #include <{{ project_name }}.h>
 #include <avr/interrupt.h>
@@ -84,9 +86,11 @@ void Put(char character) {
 #error "SelfCheck knows no USART of this part."
 #endif
 
-// Whether Bit sets and clears bits of `target`, a register, and leaves the
-// others as they were. The register is handed in, not bound to a reference
-// variable, which clang's analyzer takes for a dereference of a fixed address.
+/*
+ * Whether Bit sets and clears bits of `target`, a register, and leaves the
+ * others as they were. The register is handed in, not bound to a reference
+ * variable, which clang's analyzer takes for a dereference of a fixed address.
+ */
 bool SetsAndClearsBits(uint8_t volatile& target) {
   target = 0x81;
   Bits::SetBits(target, 0x0C);

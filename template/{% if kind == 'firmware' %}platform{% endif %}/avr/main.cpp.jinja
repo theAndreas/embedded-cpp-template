@@ -1,9 +1,11 @@
 // Copyright {{ copyright_year }} {{ author }}
 // SPDX-License-Identifier: {{ license }}
-//
-// {{ project_name }} on an AVR: a timer counts the milliseconds, and a pin
-// follows what Blinker says of them. What is the AVR's lies here, what is not
-// in src/, which the host tests.
+
+/*
+ * {{ project_name }} on an AVR: a timer counts the milliseconds, and a pin
+ * follows what Blinker says of them. What is the AVR's lies here, what is not
+ * in src/, which the host tests.
+ */
 
 #include <avr/interrupt.h>
 #include <avr/io.h>
@@ -50,9 +52,11 @@ void SetLight(bool on) {
   }
 }
 #elif defined(TCB0_CCMP)
-// Timer B0 of an AVR of the megaAVR 0 or Dx series, periodic: an interrupt
-// every millisecond at F_CPU / 2. The light on PA7. TCB0_CCMP rather than
-// TCB0.CCMP, which avr-libc declares as a union of the word and its bytes.
+/*
+ * Timer B0 of an AVR of the megaAVR 0 or Dx series, periodic: an interrupt
+ * every millisecond at F_CPU / 2. The light on PA7. TCB0_CCMP rather than
+ * TCB0.CCMP, which avr-libc declares as a union of the word and its bytes.
+ */
 void StartClock() {
   TCB0_CCMP = static_cast<uint16_t>((F_CPU / 2u / 1000u) - 1u);
   TCB0.INTCTRL = TCB_CAPT_bm;
