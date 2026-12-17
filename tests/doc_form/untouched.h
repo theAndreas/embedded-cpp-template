@@ -77,3 +77,72 @@ char const* const kPlain{"/* not a block, as it lies in a string"};
 
 char const* const kRawBlock{R"(/* a block in a raw string,
 over two lines */)"};
+
+// A comment of two lines, which stays a run of // lines:
+// documentation.md writes a block from three lines on.
+
+// Two runs, each of two lines, that a blank line parts:
+// each counts alone.
+
+// The same for two runs in two columns,
+// one below the other.
+  // The second, indented, is the comment of
+  // a line in another column.
+
+// The reason of a suppression, which coding-style.md S-1 puts on the line
+// above it, stays // lines, so that a Doxygen block can stand above it as
+// well, as documentation.md has only a NOLINTNEXTLINE between them.
+// NOLINTNEXTLINE(readability-magic-numbers)
+int const kSuppressed{42};
+
+// A comment of two lines before a tool's line,
+// which ends it rather than counting in it.
+// clang-format off
+// clang-format on
+
+int const kBehind{0};  // Comments behind code,
+int const kOne{1};     // one on each line, as a table
+int const kTwo{2};     // explains its rows, are no run.
+
+namespace demo {
+}  // namespace demo
+
+// The reason of a suppression behind code, which coding-style.md S-1 puts on
+// the line above it, stays // lines as well, as does the reason above the
+// first line of a range.
+void Declared();  // NOLINT(readability-redundant-declaration)
+
+// The reason of the suppression of a range, three lines long, which
+// coding-style.md S-2 allows around one entity, stays // lines, as the
+// line that opens the range is the line it is for.
+// NOLINTBEGIN(readability-magic-numbers)
+int const kRange{42};
+// NOLINTEND(readability-magic-numbers)
+
+int const kWrapped{0};  // A comment behind code that goes on
+                        // in its column on the lines below,
+                        // as comment_case.py reads it, is
+                        // one comment, no run.
+
+// Two lines before a line of slashes,
+// which is no part of the run.
+////////////////////////////////////////////////////////////////////////////////
+
+// Two lines before cppcheck's line,
+// which ends the run.
+// cppcheck-suppress unusedFunction
+
+// Two lines before a pragma of include-what-you-use,
+// which ends the run.
+// IWYU pragma: keep
+
+// clang-format off
+// clang-format on
+// Two lines after the line of a tool that turns it on again,
+// which ends no run and counts in none.
+
+void Spaced() {
+  //
+  // Two lines after an empty one, which counts at neither end of a run,
+  // below the top of a file as well.
+}

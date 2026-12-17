@@ -73,3 +73,62 @@ int fifteenth{0};  ///< A member comment of three slashes.  <- reported
 
 int sixteenth{0}; /* A plain block behind code,  <- reported
                      over two lines. */  // <- reported
+
+// A comment on the implementation of three lines,  <- reported
+// which documentation.md writes as a block, as
+// it does one of more than one paragraph.
+
+// A first paragraph.  <- reported
+//
+// A second one.
+
+void Function() {
+  // A comment inside a function, indented,  <- reported
+  // of three lines, which a line of code
+  // ends.
+  static_cast<void>(0);
+}
+
+// A run that a tool's line ends counts the lines before it.  <- reported
+// The line of the tool,
+// as clang-format's, is after them.
+// clang-format off
+
+// NOLINTEND(readability-magic-numbers)
+// A run after the end of a range, which ends it rather than  <- reported
+// making the lines after it a reason, of three lines that a
+// suppression does not follow.
+
+// A run of three lines that names NOLINT in its prose only, which makes  <- reported
+// it no reason of a suppression, as no suppression is in it or below
+// it.
+
+// Copyright notices below the top of a file, which are no licence,  <- reported
+// count as any other lines do, so that these three lines are
+// reported.
+
+// A run of three lines whose last line starts with a word of a  <- reported
+// suppression is no reason of one, as the word stands in its prose:
+// NOLINTNEXTLINE is no suppression without its parenthesis.
+
+// NOLINTBEGIN(readability-magic-numbers)
+int const kInRange{42};
+// A run that the end of a range follows, which suppresses nothing,  <- reported
+// so that the run is the reason of no suppression and is reported as
+// any other.
+// NOLINTEND(readability-magic-numbers)
+
+// NOLINTNEXTLINE(readability-magic-numbers)  <- reported
+// A suppression of the line below, as the first line of a run, makes it
+// no reason: it suppresses a line of the comment, and what follows the
+// run has none.
+int const kAfterRun{42};
+
+// A run that a string with the text of a suppression follows, which is  <- reported
+// no comment, so that the run is the reason of nothing and is reported
+// as any other.
+char const* const kSuppressionText{"// NOLINT(readability-magic-numbers)"};
+
+// Two lines of a comment before a comment of Qt's,
+// which is no part of the run but reported for its own form:
+//! The comment of Qt's.  <- reported
