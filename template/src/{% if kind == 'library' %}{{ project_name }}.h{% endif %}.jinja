@@ -13,7 +13,8 @@
  * included by its path in every file after it.
  */
 
-// The name is the library's, as Arduino expects, not lower case as Google's.
+/*
+ * The name is the library's, as Arduino expects, not lower case as Google's.
 {%- else %}
 /*!
  * \file
@@ -23,10 +24,12 @@
  * below `src/` instead.
  */
 
-// The name is the library's, as the folder's, not lower case as Google's.
+/*
+ * The name is the library's, as the folder's, not lower case as Google's.
 {%- endif %}
-// The export pragmas tell clang-tidy's include-cleaner that this header
-// provides what it includes.
+ * The export pragmas tell clang-tidy's include-cleaner that this header
+ * provides what it includes.
+ */
 
 #ifndef {{ project_name|upper }}_SRC_{{ project_name|upper }}_H_
 #define {{ project_name|upper }}_SRC_{{ project_name|upper }}_H_

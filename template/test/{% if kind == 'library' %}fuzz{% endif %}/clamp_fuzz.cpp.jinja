@@ -1,9 +1,11 @@
 // Copyright {{ copyright_year }} {{ author }}
 // SPDX-License-Identifier: {{ license }}
-//
-// Fuzzes Clamp with any three values: what it returns lies in the range, and
-// is the value itself where that lies in it. libFuzzer's input is cut into
-// the three, as many bytes as an int16_t has each.
+
+/*
+ * Fuzzes Clamp with any three values: what it returns lies in the range, and
+ * is the value itself where that lies in it. libFuzzer's input is cut into
+ * the three, as many bytes as an int16_t has each.
+ */
 
 #include <cstddef>
 #include <cstdint>
