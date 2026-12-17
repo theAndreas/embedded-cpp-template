@@ -11,7 +11,7 @@ our own on the PATH notes each call before it hands it to the real one, so that 
 whether clang-tidy ran. The cases: a pass is kept and skipped the next time; a finding is never
 kept, nor a warning that does not fail; a NOLINT counts, and so does a change of .clang-tidy;
 a macro defined, and a NOLINT on the line of a directive, count, though preprocessing drops
-both, a macro a __has_include defines, and a header whose name make escapes; a database
+both, a macro a __has_include defines, and a header whose name make escapes; a pass skipped is touched; a database
 rewritten for clang, whose flags GCC refuses, is kept as well; the same project in another
 folder hits what the first one passed.
 
@@ -132,7 +132,12 @@ def main() -> int:
 
         project = Project(work / "one" / "Demo", work)
         expect(errors, "a clean file", project.tidy(), passes=True, checked=True)
+        stamps = [path for path in (work / "cache").rglob("*") if path.is_file()]
+        for stamp in stamps:
+            os.utime(stamp, (0, 0))
         expect(errors, "the same again", project.tidy(), passes=True, checked=False)
+        if not stamps or any(stamp.stat().st_mtime == 0 for stamp in stamps):
+            errors.append("a pass skipped: its stamp not touched")
 
         project.header(FINDING)
         expect(errors, "a finding in the header", project.tidy(), passes=False, checked=True)

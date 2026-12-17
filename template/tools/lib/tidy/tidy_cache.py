@@ -24,7 +24,9 @@ elsewhere hits what another one passed; every path the header filter reads is re
 Only a pass is kept: a finding is found again on every run, and printed. A file without an
 entry, or one the compiler cannot preprocess, is checked as without the cache. A database that
 clang_database.py rewrote for clang names GCC's cross compiler, which refuses the flags it got
-for clang: its files are preprocessed by clang, as clang-tidy reads them.
+for clang: its files are preprocessed by clang, as clang-tidy reads them. A pass skipped touches
+its stamp, so that the stamps a run did not touch, which CI drops before it keeps the cache, are
+those no file reaches any more.
 
 The stamps are empty files in $XDG_CACHE_HOME/embedded-cpp-template/tidy, ~/.cache by default,
 outside of build/, so that `make clean` keeps them; removing the folder empties the cache.
@@ -172,6 +174,7 @@ def main():
     key = key_of(clang_tidy, arguments, source)
     stamp = cache_folder() / key[:2] / key[2:] if key else None
     if stamp is not None and stamp.exists():
+        stamp.touch()
         return 0
     result = subprocess.run([clang_tidy] + arguments, capture_output=True, check=False)
     sys.stdout.buffer.write(result.stdout)
