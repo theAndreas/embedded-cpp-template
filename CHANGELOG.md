@@ -4,6 +4,41 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.37.0
+
+`make tidy` no longer passes a file from its cache after a change that only its directives, their
+comments or its macros show, and it keeps the passes of a target's files as well; in CI a pull
+request reads only the files its change reaches rather than every file again, which took the
+longest of all jobs. In LedCube a second `make tidy` takes 13 s rather than 212 s.
+
+A comment on the implementation of three `//` lines or more fails `make lint`: documentation.md
+writes it as a block `/* ... */`, which nothing checked, so that runs of `//` lines piled up.
+
+- **The key of a pass:** a `#define` added, or a NOLINT taken from the line of a `#define` or an
+  `#include`, kept a pass from before, as preprocessing drops both, and so did a macro that a
+  `__has_include` defines: the key now holds the bytes of the file and of every header it reads,
+  as written, and every macro defined.
+- **A target's files:** the database `clang_database.py` rewrites for clang is preprocessed by
+  clang, as GCC's cross compiler refused its flags and so every file of the board was checked on
+  every run.
+- **`static-analysis.yml`:** a pull request restores the passes of the newest run; main and a
+  release read every file, as the key is computed by the compiler of the database rather than by
+  clang-tidy's own clang, and misses a header that only clang-tidy includes. Every run keeps the
+  passes it reached, under a key whose prefix is the version of clang-tidy, the configurations and
+  the checks of our own.
+- **`tools/lib/lint/doc_form.py`**, run by `tools/lint.sh`, reports a run of three `//` lines
+  or more, each on a line of its own, one below the other in one column. A line a tool reads
+  ends a run, as `// clang-format off` or a case's `// Expected: ...`; the licence at the top of
+  a file and an empty `//` at either end do not count. The reason of a suppression passes: a run
+  that a line with a `// NOLINT` or a `// NOLINTBEGIN` follows, or that ends in a
+  `// NOLINTNEXTLINE`.
+- **documentation.md** names what stays `//` lines: what a tool reads, and the reason of a
+  suppression.
+- **On the update:** rewrite each run `make lint` reports, by hand, as a block: `/*` on a line of
+  its own, ` * ` in place of each `// ` and ` *` in place of an empty `//`, and ` */` on a line of
+  its own. Where a file's comment follows the licence after an empty `//`, a blank line parts
+  them instead. The cache needs nothing: the first run on main fills it.
+
 ## v0.36.0
 
 A test file holds its tests and nothing else, without the exception for what one test alone
