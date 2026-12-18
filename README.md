@@ -111,7 +111,10 @@ carries exactly what a project's does: see [.devcontainer/README.md](.devcontain
 1. Change the files in `template/`. A file ending in `.jinja` is rendered with the answers of
    `copier.yml`; any other is copied as it is.
 2. `tests/check.sh` makes a project from the working tree and runs all of its checks. A single
-   one runs faster: `tests/check.sh lint tests`.
+   one runs faster: `tests/check.sh lint tests`. `tests/update.sh` takes a project made from the
+   last release, with changes of its own, to the working tree with `copier update`, as each
+   project takes the next version: no conflict, the project's changes kept, the template's files
+   as a project made now has them, and `make lint` and `make tests` passing afterwards.
 3. Add what changed as an entry of its own to `changelog.d/`, a file named after the branch, with
    what a project has to do on the update; not to `CHANGELOG.md`, which every pull request would
    write at the same lines. `template/tools/changelog.py` says how an entry is written, and

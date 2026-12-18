@@ -43,7 +43,7 @@ jobs:
           - name: The template's own scripts and their cases
             run: |
               uvx --from shellcheck-py==0.11.0.1 shellcheck --enable=check-extra-masked-returns \
-                tests/check.sh
+                tests/check.sh tests/update.sh
               uvx --from ruff==0.17.3 ruff check --select F,E9 tests
               tests/doc_indent.py
               tests/comment_case.py
@@ -95,10 +95,22 @@ jobs:
           # Every target of `make check`, with warnings as errors.
           - name: A project
             run: tests/check.sh
+
+          # A project made from the last release, with changes of its own, taken to this version
+          # with `copier update`, as every project takes it: without a conflict, its changes kept,
+          # the template's files as a project made now has them, and lint and the tests passing.
+          # An Arduino library, a library of CMake alone and a firmware, whose files differ most.
+          - name: An update of an Arduino library
+            run: tests/update.sh
+          - name: An update of a library of CMake alone
+            run: tests/update.sh --no-arduino
+          - name: An update of a firmware
+            run: tests/update.sh --firmware
     steps:
       - uses: actions/checkout@v7
         with:
-          # copier reads the template's history to name the version a project was made from.
+          # copier reads the template's history to name the version a project was made from, and
+          # tests/update.sh its tags for the last release.
           fetch-depth: 0
 
       # arduino-cli and uv at the versions the template's Dockerfile pins, as a project's CI

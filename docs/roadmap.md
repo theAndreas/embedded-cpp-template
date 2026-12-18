@@ -90,6 +90,7 @@ uv, clangd. Every project builds the same image again, and every machine does.
 | C-17 | The signatures of copy and move functions (coding-style.md C-17, MISRA C++:2023 15.0.2): `house-copy-move-signature`, for the ref-qualifier `&` of an assignment, the `noexcept` of a move and the parameter, with a fix-it for the first two. `misra.md` had named two checks that leave them out: `misc-unconventional-assign-operator` checks the return type, and `performance-noexcept-move-constructor` reports nothing under `-fno-exceptions`, as a small target builds; the ref-qualifier was in no rule and no check | done |
 | C-18 | The warnings of the host build in the build for each board (coding-style.md T-1, T-2): `make examples` gives arduino-cli `-Wconversion -Wsign-conversion -Wshadow`, as CMake and PlatformIO have them, and fails on a warning in the project's own files alone. avr-gcc 7.3 reports a narrowing after the promotion that GCC 15 and clang let pass, and a 32-bit board the cast back from a fast type, which MaxMatrix's T-1 work found by hand | done |
 | C-19 | An include of the core's header that a file does not use (coding-style.md F-5), idea I-16 before: `house-unused-core-include` reports an include of a header that `misc-include-cleaner.IgnoreHeaders` lists, as `Arduino.h` or `<avr/io.h>`, where the file names nothing that a header of the list declares; the pass of the includes of each header runs it beside `misc-include-cleaner`, each where the header's folder turns it on. MaxMatrix had four (its #190) | done |
+| C-20 | Every `make` target the documents name is one the Makefile has: a step of `make lint` that reads each `make <target>` of `AGENTS.md`, `README.md` and `docs/` and fails on one that neither the `Makefile` nor `tools/project.mk` defines, naming the file and the line. They name the targets by hand, and `make help` lists what there is; [meddimeister/repo-template](https://github.com/meddimeister/repo-template) fails its CI where its documents name other targets than its build has | idea |
 
 ### M5 - A generic embedded library on the ETL
 
@@ -110,6 +111,19 @@ what the template brings for an agent to do it.
 |---|---|---|
 | A-1 | A review before every pull request of new behaviour, by a reviewer who has not seen how the change came about: `AGENTS.md` asks for it under "Done", and `grimoire.toml` declares the reviewer, `fresh-reviewer` of the skill `implementation-loop`, which holds the change against `AGENTS.md` and `docs/` once the loop's checks have passed; it replaced the agent `code-reviewer` the template carried, which ran `make check` again in every round. Utl's pull requests of `variant`, #86 to #88, went in with `make check` alone | done |
 | A-2 | No AI attribution in a project's commits, pull requests, comments and issues: `AGENTS.md` says so for every agent, and `grimoire.toml` declares the rule `no-ai-attribution` and its hook `no-ai-attribution-guard` of agent-skills, which denies such a commit or write in Claude Code once a clone's user consented | done |
+| A-3 | "Done" of `AGENTS.md` checked before an agent ends its turn: a Stop hook that, where `src/` or `examples/` changed and `changelog.d/` did not, stops the agent once for the change and has it go through "Done", the entry, the documentation and the table of sizes, or say in its answer that none is touched; a hook of agent-skills in `grimoire.toml`, as `no-ai-attribution-guard` is declared there. The reviewer finds a missing entry only after the work, the hook while the agent still has it at hand; meddimeister/repo-template keeps its specification in step with its code so | idea |
+
+### M7 - An update tested before it is released
+
+A project takes each version with `copier update`, and until now Utl, LedCube, MaxMatrix and
+Wordclock found first what an update does to a project: `tests/check.sh` makes a project anew and
+never updates one. meddimeister/repo-template checks in its CI that the files of a project survive
+an update of its template.
+
+| Id | Item | Status |
+|---|---|---|
+| U-1 | `tests/update.sh`: a project made from the last release, with changes of its own where `AGENTS.md`, `.clang-tidy` and copier's files of the project's say a project makes them, taken to the working tree with `copier update`; it fails on a conflict, on a change of the project's lost, on a file of the template otherwise than a project made now has it with the same changes, and where `make lint` or `make tests` fails afterwards. In the workflow Template for an Arduino library, a library of CMake alone and a firmware | done: from v0.33.0 clean; from v0.26.0 it shows the conflict v0.33.0 gave every project with notes of its own in `AGENTS.md`, as it changed the last line of the comment above them |
+| U-2 | A project's exception at the end of a list in `.clang-tidy` conflicts with every exception the template adds at the end of the same list, as a three-way merge marks two changes to the same place: U-1 shows it for `Checks:`. `.clang-tidy`'s head comment and the README promise that the update keeps the project's exceptions. Ways to weigh: a project's exceptions in a list of their own, if clang-tidy reads one, as a `.clang-tidy` of the project in a folder above that the template's inherits; or the promise worded as it holds, the conflict marked once and resolved by keeping both | idea |
 
 ## Ideas, not yet decided
 
