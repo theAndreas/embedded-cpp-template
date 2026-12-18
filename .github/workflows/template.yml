@@ -132,8 +132,14 @@ jobs:
         uses: ./template/.github/actions/apt-install
         with:
           packages: >-
-            cmake ninja-build libgtest-dev clang libclang-rt-dev simavr jq doxygen cppcheck gcc-avr
-            avr-libc
+            cmake ninja-build ccache libgtest-dev clang libclang-rt-dev simavr jq doxygen cppcheck
+            gcc-avr avr-libc
+
+      # ccache's cache of the project's host builds, through the action a project's CI keeps it
+      # with, so that a change to it is tried here as well.
+      - uses: ./template/.github/actions/ccache
+        with:
+          key: template-${{ matrix.name }}
 
       # For the clang-tidy module of the template, which tidy builds in the project as well.
       - uses: ./template/.github/actions/llvm-headers
@@ -148,3 +154,7 @@ jobs:
 
       - name: ${{ matrix.name }}
         run: ${{ matrix.run }}
+
+      # Also when a check failed, so that the next run need not compile it all again.
+      - if: ${{ !cancelled() }}
+        uses: ./template/.github/actions/ccache-save
