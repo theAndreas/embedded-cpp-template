@@ -132,6 +132,22 @@ int const kWrapped{0};  // A comment behind code that goes on
 // which ends the run.
 // cppcheck-suppress unusedFunction
 
+// The reason of a suppression of cppcheck, which tools/cppcheck.sh puts on
+// the line above it as well, stays // lines, whether the suppression
+// stands on a line of its own, behind code or opens a range.
+// cppcheck-suppress unusedFunction
+void Unused();
+// A reason of three lines above a suppression of cppcheck behind code,
+// which suppresses a finding on its own line, as a NOLINT does there.
+// The run is its reason.
+void Unused(int);  // cppcheck-suppress unusedFunction
+// The reason of the suppression of a range of cppcheck, three lines long,
+// which stays // lines, as the line that opens the range is the line it
+// is for.
+// cppcheck-suppress-begin unusedFunction
+void UnusedToo();
+// cppcheck-suppress-end unusedFunction
+
 // Two lines before a pragma of include-what-you-use,
 // which ends the run.
 // IWYU pragma: keep

@@ -118,6 +118,13 @@ int const kInRange{42};
 // any other.
 // NOLINTEND(readability-magic-numbers)
 
+// cppcheck-suppress-begin unusedFunction
+void UnusedRange();
+// A run that the end of a range of cppcheck follows, which suppresses  <- reported
+// nothing, so that the run is the reason of no suppression and is
+// reported as any other.
+// cppcheck-suppress-end unusedFunction
+
 // NOLINTNEXTLINE(readability-magic-numbers)  <- reported
 // A suppression of the line below, as the first line of a run, makes it
 // no reason: it suppresses a line of the comment, and what follows the
