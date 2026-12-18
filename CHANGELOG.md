@@ -4,6 +4,13 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.37.2
+
+The .zip of a release holds `docs/` as well, so that what the README links there is in it too.
+
+- **`release.yml`** packs `docs/` beside the README, the sources and the examples, where a
+  project has one. Nothing to do on the update.
+
 ## v0.37.1
 
 The dev container's README is a page of the reference of its own, as the Doxyfile meant it to be.
