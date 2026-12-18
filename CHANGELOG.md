@@ -4,6 +4,22 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.37.1
+
+The dev container's README is a page of the reference of its own, as the Doxyfile meant it to be.
+
+The reason of a suppression of cppcheck passes the check of v0.37.0 on runs of `//` lines, as the
+reason of a `NOLINT` does: a run above a `// cppcheck-suppress` stays `//` lines.
+
+- **Doxyfile:** `IMPLICIT_DIR_DOCS` is off. Doxygen took `.devcontainer/README.md` for the
+  documentation of its folder, titled ".devcontainer Directory Reference" among the files, and a
+  link to it ended there. A project that set it in `Doxyfile.project` can drop that line.
+- **`tools/lib/lint/doc_form.py`** takes a run that a line with a `// cppcheck-suppress` follows,
+  on a line of its own, behind code or opening a range, as the reason of the suppression; not one
+  above a `// cppcheck-suppress-end`, which suppresses nothing.
+- **documentation.md** names it among the reasons of a suppression, and that `tools/cppcheck.sh`
+  puts it on the line above.
+
 ## v0.37.0
 
 `make tidy` no longer passes a file from its cache after a change that only its directives, their
