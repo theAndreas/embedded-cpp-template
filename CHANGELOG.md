@@ -4,6 +4,17 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.38.1
+
+The passes of `make tidy` that a pull request reads in CI are found again: since v0.37.0 a run
+restored them under one key and saved them under another, in a project whose tests fetch a library
+by FetchContent, so that every pull request read every file. In LedCube that took 9 to 12 minutes.
+
+- **`static-analysis.yml`** computes the prefix of the key once, before `make tidy`, and leaves
+  `build/` and `.pio/` out of it: after the build, the `.clang-tidy` that a fetched library lays
+  into `build/` gave another prefix. Nothing to do on the update; the first run on main saves the
+  passes that the pull requests after it read.
+
 ## v0.38.0
 
 CI's host jobs keep ccache's cache between runs, and the tests as C++20 run by GCC and by clang in
