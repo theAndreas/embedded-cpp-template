@@ -4,6 +4,21 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.38.2
+
+The template checks every change against an update of a project, not only against a project made
+anew.
+
+- **`tests/update.sh`:** makes a project from the last release, with changes of its own in its own
+  files, in the notes of `AGENTS.md` and at the end of the lists of `.clang-tidy`, takes it to the
+  change with `copier update`, and fails on a conflict, a change of the project's lost, a file of
+  the template otherwise than a project made now has it, or `make lint` or `make tests` failing.
+  The workflow Template runs it for an Arduino library, a library of CMake alone and a firmware.
+
+On the update: nothing to do for this change. A project that takes this version from one before
+v0.33.0, with notes of its own in AGENTS.md, gets a conflict at the end of the comment above them,
+which v0.33.0 lengthened, as the test shows: keep the template's comment and the notes below it.
+
 ## v0.38.1
 
 The passes of `make tidy` that a pull request reads in CI are found again: since v0.37.0 a run
