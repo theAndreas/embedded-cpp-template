@@ -74,9 +74,9 @@ RUN ARCH="$(dpkg --print-architecture)" && \
 # .github/actions/uv-sync reads it for CI. Pinned with its published checksum, as the tools
 # above.
 # pin: release astral-sh/uv amd64=uv-x86_64-unknown-linux-gnu.tar.gz arm64=uv-aarch64-unknown-linux-gnu.tar.gz
-ARG UV_VERSION=0.13.13
-ARG UV_SHA256_AMD64=f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9
-ARG UV_SHA256_ARM64=0fde2c32458c8679c6abfd391a99a3c313527d777859ac2331aa9882bff0aa9e
+ARG UV_VERSION=0.13.15
+ARG UV_SHA256_AMD64=0bfe1e1319fcf977189b2cae1e39de6525f9412714a580b5c6d209d03e7dceab
+ARG UV_SHA256_ARM64=9c7ffc5ef480251577f6388ef1c09b5d717a61df5b23bdbd03ebf63ee9102767
 RUN ARCH="$(dpkg --print-architecture)" && \
     case "${ARCH}" in \
         amd64) TRIPLE=x86_64-unknown-linux-gnu; SHA256="${UV_SHA256_AMD64}" ;; \
@@ -94,9 +94,9 @@ RUN ARCH="$(dpkg --print-architecture)" && \
 # AGENTS.md asks for among them, for every agent client: tools/setup.sh runs it. Pinned with its published
 # checksum, as the tools above; the static build, as it runs on any base image.
 # pin: release grimoire-rs/grimoire amd64=grimoire-x86_64-unknown-linux-musl.tar.gz arm64=grimoire-aarch64-unknown-linux-musl.tar.gz
-ARG GRIM_VERSION=0.17.1
-ARG GRIM_SHA256_AMD64=e2b5fa8f4d02af27a729c993e7ebc9e72477729b318fcb47736c514d906163c5
-ARG GRIM_SHA256_ARM64=ee9689a5337331ccc9347f5ff693edd792345532001fc662cec2cf20216bcee4
+ARG GRIM_VERSION=0.17.2
+ARG GRIM_SHA256_AMD64=53dc5051b367c853e3d86ab9cd7273991c7c6d6c6b50fd4a8e6ef48815165807
+ARG GRIM_SHA256_ARM64=3c7f863b318858d47dcf5b0378d4b0f2686f65c8ede614f0010d0ec1eedb9b02
 RUN ARCH="$(dpkg --print-architecture)" && \
     case "${ARCH}" in \
         amd64) TRIPLE=x86_64-unknown-linux-musl; SHA256="${GRIM_SHA256_AMD64}" ;; \
