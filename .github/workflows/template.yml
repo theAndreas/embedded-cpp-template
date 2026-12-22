@@ -144,8 +144,8 @@ jobs:
         uses: ./template/.github/actions/apt-install
         with:
           packages: >-
-            cmake ninja-build ccache libgtest-dev clang libclang-rt-dev simavr jq doxygen cppcheck
-            gcc-avr avr-libc
+            cmake ninja-build ccache libgtest-dev clang libclang-rt-dev jq doxygen cppcheck
+            libelf-dev pkg-config gcc-avr avr-libc
 
       # ccache's cache of the project's host builds, through the action a project's CI keeps it
       # with, so that a change to it is tried here as well.
@@ -155,6 +155,12 @@ jobs:
 
       # For the clang-tidy module of the template, which tidy builds in the project as well.
       - uses: ./template/.github/actions/llvm-headers
+        with:
+          root: template
+
+      # For `make self-check` of the project, at the commit the template's Dockerfile pins,
+      # through the action a project's CI builds it with.
+      - uses: ./template/.github/actions/simavr
         with:
           root: template
 
