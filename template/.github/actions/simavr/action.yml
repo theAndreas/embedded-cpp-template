@@ -4,10 +4,11 @@
 # which simavr. .devcontainer/simavr.sh builds it, the script the Dockerfile runs, and says why
 # not from apt.
 #
-# The build is kept between runs, keyed by the commit, which names it; a run that finds it copies
-# it to /usr/local, as the Dockerfile installs it, which needs no build and takes a second. The
-# job installs libelf-dev and pkg-config before, through apt-install with its other packages: the
-# build needs both, and simavr libelf to load an ELF, also when the build came from the cache.
+# The build is kept between runs, keyed by the commit, which names it, and by simavr.sh, which
+# says how it is built; a run that finds it copies it to /usr/local, as the Dockerfile installs
+# it, which needs no build and takes a second. The job installs libelf-dev and pkg-config before,
+# through apt-install with its other packages: the build needs both, and simavr libelf to load an
+# ELF, also when the build came from the cache.
 name: simavr
 description: simavr at the dev container's commit, for make self-check
 
@@ -38,7 +39,9 @@ runs:
       uses: actions/cache@v6
       with:
         path: ${{ runner.temp }}/simavr
-        key: simavr-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.commit }}
+        key: >-
+          simavr-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.commit }}-${{
+          hashFiles(format('{0}/.devcontainer/simavr.sh', inputs.root)) }}
 
     - name: Build it
       if: steps.cache.outputs.cache-hit != 'true'
