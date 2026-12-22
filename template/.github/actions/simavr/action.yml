@@ -55,4 +55,6 @@ runs:
       run: |
         sudo cp -r "$RUNNER_TEMP/simavr/." /usr/local/
         sudo ldconfig
-        simavr --help > /dev/null
+        # simavr ends --help with 1; that it prints its usage shows it found its library.
+        usage="$(simavr --help 2>&1 || true)"
+        grep -q '^Usage: simavr' <<< "$usage"
