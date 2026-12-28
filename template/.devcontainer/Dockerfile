@@ -42,9 +42,9 @@ RUN /tmp/simavr.sh "${SIMAVR_REPOSITORY}" "${SIMAVR_COMMIT}" /usr/local && \
 # visible in this file. The comment `pin:` above the version is for tools/pins.py, which the
 # template's workflow Pins runs every week to move the version and the checksums.
 # pin: release arduino/arduino-cli amd64=arduino-cli_{version}_Linux_64bit.tar.gz arm64=arduino-cli_{version}_Linux_ARM64.tar.gz
-ARG ARDUINO_CLI_VERSION=1.6.0
-ARG ARDUINO_CLI_SHA256_AMD64=321ee249f44c78053234fec0f36101092bc6021bf24939e15e0cc2449c5ed250
-ARG ARDUINO_CLI_SHA256_ARM64=2ed4e1436bb3be1265966af8eba95dd25e28f3a9f92d0a58d371ed14dbaf550f
+ARG ARDUINO_CLI_VERSION=1.6.1
+ARG ARDUINO_CLI_SHA256_AMD64=dfc19ec8da960ac5ab8b527a8964ce1ba9252b29bf025971c496efc3294f24c4
+ARG ARDUINO_CLI_SHA256_ARM64=99d1399218d0ff6979356c922a90758829537ca69835dc0cd85244cf6bb985c6
 RUN ARCH="$(dpkg --print-architecture)" && \
     case "${ARCH}" in \
         amd64) ASSET=64bit; SHA256="${ARDUINO_CLI_SHA256_AMD64}" ;; \
@@ -84,9 +84,9 @@ RUN ARCH="$(dpkg --print-architecture)" && \
 # .github/actions/uv-sync reads it for CI. Pinned with its published checksum, as the tools
 # above.
 # pin: release astral-sh/uv amd64=uv-x86_64-unknown-linux-gnu.tar.gz arm64=uv-aarch64-unknown-linux-gnu.tar.gz
-ARG UV_VERSION=0.13.15
-ARG UV_SHA256_AMD64=0bfe1e1319fcf977189b2cae1e39de6525f9412714a580b5c6d209d03e7dceab
-ARG UV_SHA256_ARM64=9c7ffc5ef480251577f6388ef1c09b5d717a61df5b23bdbd03ebf63ee9102767
+ARG UV_VERSION=0.14.0
+ARG UV_SHA256_AMD64=5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
+ARG UV_SHA256_ARM64=8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef
 RUN ARCH="$(dpkg --print-architecture)" && \
     case "${ARCH}" in \
         amd64) TRIPLE=x86_64-unknown-linux-gnu; SHA256="${UV_SHA256_AMD64}" ;; \
