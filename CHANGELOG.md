@@ -4,6 +4,14 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.39.2
+
+- **`ci.yml`:** the job of the host tests by clang may take 30 minutes, not 15, as those in C++20
+  may.
+
+On the update: a project that changed this limit itself may get a conflict there, and keeps the
+higher value.
+
 ## v0.39.1
 
 The CI of a large project is not cancelled any more while it still makes progress, and the tools
