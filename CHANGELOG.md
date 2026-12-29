@@ -4,6 +4,28 @@ What changed in each version of the template, and what a project has to do when 
 brings it. What the next version brings is in `changelog.d/`, an entry for each change, until its
 release gathers them here.
 
+## v0.39.1
+
+The CI of a large project is not cancelled any more while it still makes progress, and the tools
+are at their newest releases, from the template's Dependabot and its workflow Pins. A patch
+version: `uv.lock` changes, and `uv run` installs the new versions on its next call; the
+Dockerfile changes, and the next build of the dev container installs them, while a project's CI
+takes them on its next run.
+
+- **`ci.yml`:** the jobs of the host tests in C++20 may take 30 minutes, not 15.
+- **`static-analysis.yml`:** clang-tidy may take 60 minutes, not 20.
+- **`tools/coverage.sh`** looks for the counts without a pipe into `grep -q`, whose exit code is
+  subject to a race under `pipefail`, as shellcheck 0.12 reports (SC2337).
+- **clang-format 23.1.8** in place of 23.1.5, and **clang-tidy 23.1.7** in place of 23.1.6.
+- **shellcheck 0.12.0.1** in place of 0.11.0.1, **ruff 0.17.8** in place of 0.17.6, and
+  **copier 9.19.2** in place of 9.19.1.
+- **arduino-cli 1.6.1** in place of 1.6.0, **uv 0.14.0** in place of 0.13.13, and **grim 0.17.2**
+  in place of 0.17.1.
+
+On the update: a project that changed one of these limits itself may get a conflict there, and
+keeps the higher value. shellcheck 0.12 may name a pipe into `grep -q` in a project's own scripts
+as well: read the output into a variable first, and test that.
+
 ## v0.39.0
 
 simavr runs a timer in CTC with ICR as its top, so that a sketch on such a timer sees its
