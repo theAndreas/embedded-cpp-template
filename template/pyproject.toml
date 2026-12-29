@@ -18,7 +18,7 @@ dependencies = []
 [dependency-groups]
 dev = [
     # The C++ style and its analysis, at the versions CI checks with.
-    "clang-format==23.1.5",
+    "clang-format==23.1.8",
     "clang-tidy==23.1.7",
     "cpplint==2.0.2",
     # What the tests reach of src/.
