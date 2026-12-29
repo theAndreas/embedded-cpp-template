@@ -25,12 +25,12 @@ dev = [
     "gcovr==8.9",
     # The shell scripts and the workflows; the binaries, shipped as wheels so that this lock pins
     # them.
-    "shellcheck-py==0.11.0.1",
+    "shellcheck-py==0.12.0.1",
     "actionlint-py==1.7.12.25",
     # The Python scripts, read with the checks [tool.ruff.lint] selects.
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     # The template itself, for `uv run copier update`.
-    "copier==9.19.1",
+    "copier==9.19.2",
     # A target with BUILD_SYSTEM=platformio. Pinned, as an unpinned one in Wordclock's CI became
     # 6.2.0 under it without anybody asking; its platforms and toolchains are pinned in each
     # platformio.ini.
